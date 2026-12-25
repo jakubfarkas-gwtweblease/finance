@@ -550,7 +550,7 @@ function manualRates(){
  let map={};for(let c of currencies.slice(1))if(f[c])map[c]=rawNum(f[c]);d.rates=map;d.rateDay=Object.keys(map).length?f.day:''
  }))
 }
-const VERSION='1.1.1';
+const VERSION='1.1.2';
 function settings(){
  show('Nastavenia',head('Vzhľad')+'<div class="chips themes">'+[['light','Svetlý'],['dark','Tmavý'],['system','Systém']].map(([key,v])=>btn('theme:'+key,v,D.theme===key?'sel':'')).join('')+'</div>'+
  card(row('hide',hidden?'hidden':'eye',hidden?'Zobraziť sumy':'Skryť sumy v prehľadoch')+row('taxPct','shield','Rezerva na dane',D.tax+' % pri novom payoute','', 'violet')+row('labels','tag','Zdroje a kategórie'))+
