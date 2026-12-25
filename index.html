@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f6fc">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Finance">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="referrer" content="no-referrer">
+<title>Finance</title>
+<link rel="manifest" href="./app.webmanifest">
+<link rel="icon" href="./apple.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple.png">
+<link rel="stylesheet" href="./style.css">
+<script defer src="./core.js"></script>
+<script defer src="./backup.js"></script>
+<script defer src="./icons.js"></script>
+<script defer src="./visual.js"></script>
+<script defer src="./ui.js"></script>
+</head>
+<body>
+<main id="main"><div class="splash"><img src="./apple.png" width="56" alt="">Finance</div></main>
+<nav id="nav" aria-label="Navigácia"></nav>
+<dialog id="modal" aria-labelledby="modalName"><div class="wrap"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<input hidden id="upload" type="file" accept=".csv,text/csv,text/plain">
+</body>
+</html>
