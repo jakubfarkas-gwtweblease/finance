@@ -31,6 +31,17 @@ function cents(str,zero=false){
  check(zero||v>0,'Suma musí byť väčšia ako nula.');return v
 }
 const has=(t)=>['in','sale','pay'].includes(t.k);
+const invoiceLabels=Object.freeze({none:'Netreba',pending:'Chýba',done:'Hotová'});
+const validInvoice=v=>typeof v==='string'&&Object.hasOwn(invoiceLabels,v);
+// Older backups have no invoice property. Use the same defaults as the new income form.
+function invoiceState(t){
+ return has(t)?t.invoice??(t.kind==='biz'?'pending':'none'):''
+}
+function setInvoices(d,ids,status){
+ const wanted=new Set(ids),rows=d.tx.filter(t=>wanted.has(t.id));
+ check(validInvoice(status)&&rows.length>0&&rows.length===wanted.size&&rows.every(has),'Vyber príjmy a platný stav faktúry.');
+ for(const t of rows)t.invoice=status
+}
 function flow(t){ // positive earned income and positive spending, refunds offset costs
  if(has(t))return [t.n,0];
  if(['out','bill','tax','fee'].includes(t.k))return [0,t.n];
@@ -156,6 +167,7 @@ function validate(d,now=today()){
    check(t.k==='sale'?Number.isSafeInteger(t.n)&&Math.abs(t.n)<=moneyLimit:pos(t.n));
    check(!t.a?['roll','add'].includes(t.k):!!lookup(d.accounts,t.a),'Vyber účet.');
    check(t.kind==='biz'||t.kind==='priv');
+   if(t.invoice!==undefined)check(has(t)&&validInvoice(t.invoice),'Neplatný stav faktúry pri pohybe.');
    if(t.k==='sale'){
     check(['Bazoš','Willhaben','Iné'].includes(t.origin)&&str(t.name)&&pos(t.price)&&pos(t.share)&&t.share<=t.price,'Tvoj podiel nesmie presiahnuť cenu predaja.');
     check(Array.isArray(t.costs)&&t.costs.every(z=>str(z.name)&&pos(z.n))&&t.n===t.share-t.costs.reduce((s,z)=>s+z.n,0),'Pri každom náklade zadaj dôvod aj sumu.');
@@ -186,6 +198,6 @@ function validate(d,now=today()){
  for(let b of d.debts)debtState(d,b,now,true);
  return d;
 }
-return {payoutLeft,currencies,types,uid,copy,fresh,pad,iso,today,plus,days,month,shift,end,dayOf,week,validDay,lookup,cents,check,flow,lump,pack,combine,eur,reserve,sorted,ledger,schedule,occurrences,countGrowth,growth,debtState,debtMap,worth,report,validate};
+return {has,invoiceLabels,invoiceState,setInvoices,payoutLeft,currencies,types,uid,copy,fresh,pad,iso,today,plus,days,month,shift,end,dayOf,week,validDay,lookup,cents,check,flow,lump,pack,combine,eur,reserve,sorted,ledger,schedule,occurrences,countGrowth,growth,debtState,debtMap,worth,report,validate};
 })();
 if(typeof module!=='undefined')module.exports=Core;

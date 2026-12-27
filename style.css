@@ -210,16 +210,13 @@ h3{overflow-wrap:anywhere}
 .focusCard.soon .focusRow{background:linear-gradient(90deg,#fff1db 0%,#ffecd4eb 29%,#fff0d73d 67%,transparent 99%),url('./svitanie.webp') 85% 50%/cover;color:#502708}
 .focusCard.soon .when{color:#993d00}
 .focusCard.soon .payTap{color:#843500;background:#fff9edee;border:1px solid #fff9e9;box-shadow:0 3px 12px #a24f1825;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.nextHint{display:flex;justify-content:space-between;border-top:1px solid var(--line);width:100%;min-height:49px;gap:9px;padding:9px 16px;font-size:.89rem;line-height:1.28;text-align:left;color:var(--tone)}
-.nextHint span{overflow-wrap:anywhere}
-.nextHint b{flex:none}
-.nextHint.soon,.billRow.soon{background:var(--sun-soft)}
-.nextHint.soon,.billRow.soon .name small{color:var(--sun-ink)}
+.billRow.soon{background:var(--sun-soft)}
+.billRow.soon .name small{color:var(--sun-ink)}
 .billRow.soon .stamp,.billRow.soon .tick{background:#ff932427;color:var(--sun-ink)}
 .billRow.paid .stamp{color:var(--good);background:var(--greenBg)}
 .billRow.rolled .stamp{color:var(--amber);background:var(--amberBg)}
-.focusCard.late .focusRow,.nextHint.late,.billRow.late{background:var(--redBg)}
-.focusCard.late .when,.nextHint.late,.billRow.late .name small{color:var(--red)}
+.focusCard.late .focusRow,.billRow.late{background:var(--redBg)}
+.focusCard.late .when,.billRow.late .name small{color:var(--red)}
 .focusCard.late{border-color:#e66a745e}
 .focusCard.late .payTap,.billRow.late .tick{background:#b12f42;color:white}
 .billRow.late .stamp{color:var(--red);background:#ef7d8822}
@@ -343,3 +340,80 @@ main[data-tab=stats] header{margin-bottom:0}
 .blankStats h3{margin-bottom:10px}
 .blankStats .hint{max-width:290px;margin:6px auto 16px}
 
+
+/* Income, invoices and selection */
+.invoiceTag,.invoiceShortcut,.invoiceLine,.batchControls,.weekReminder,.weekEmpty{display:flex;align-items:center}
+.invoiceTag{width:fit-content;max-width:100%;margin:4px 0 0 auto;gap:4px;padding:3px 7px;border-radius:20px;letter-spacing:-.02em;font-size:.74rem;line-height:1.26;font-weight:600;background:var(--bg);color:var(--muted)}
+.invoiceTag.done{color:var(--good);background:var(--greenBg)}
+.invoiceTag.pending{color:var(--sun-ink);background:var(--sun-soft)}
+.invoiceShortcut{width:100%;min-height:46px;gap:9px;padding:9px 13px;border-radius:15px;margin-top:12px;background:var(--card);border:1px solid var(--line);font-size:.92rem;color:var(--accent);box-shadow:var(--shadow)}
+.invoiceShortcut b{flex:1;text-align:left;font-weight:640;letter-spacing:-.018em}
+.invoiceShortcut.hasPending{background:var(--sun-soft);color:var(--sun-ink);border-color:#e48c372e}
+.invoiceShortcut span{background:var(--card);border-radius:16px;min-width:26px;padding:3px 9px;font-weight:680;font-size:.82rem}
+.invoiceField{border:0;min-width:0;margin:0 0 14px;padding:0}
+.invoiceField legend{padding:0 0 5px 2px;color:var(--muted);font-size:.875rem;font-weight:560}
+.invoiceOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;border:1px solid var(--line);background:var(--card);border-radius:15px;box-shadow:var(--shadow);padding:3px}
+.invoiceOptions label{position:relative;min-width:0}
+.invoiceOptions input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
+.invoiceOptions button,.invoiceOptions label span{display:flex;min-height:43px;align-items:center;justify-content:center;gap:5px;border-radius:12px;font-size:.875rem;letter-spacing:-.02em;font-weight:590;color:var(--muted);text-align:center}
+.invoiceOptions input:focus-visible+span{outline:2px solid var(--accent)}
+.invoiceOptions .pending{--fg:var(--sun-ink);--fill:var(--sun-soft)}
+.invoiceOptions .done{--fg:var(--good);--fill:var(--greenBg)}
+.invoiceOptions .none{--fg:var(--accent);--fill:var(--soft)}
+.invoiceOptions input:checked+span,.invoiceOptions button[aria-pressed=true]{font-weight:680;color:var(--fg);background:var(--fill);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 20%,transparent)}
+.invoiceTabs{margin-bottom:13px}
+.invoiceTabs button{flex-direction:column;gap:1px;min-height:54px}
+.invoiceTabs small{color:inherit;font-weight:560;line-height:1.15}
+#invoicePanel .finder input{height:31px}
+.batchControls{padding:6px 2px 0;justify-content:space-between;font-size:.85rem;font-weight:550;color:var(--muted);min-height:46px}
+.batchControls button{min-height:42px}
+#invoiceRows h3{margin:13px 3px 7px;font-size:.94rem;color:var(--muted);letter-spacing:-.02em;font-weight:580}
+#invoiceRows h3:first-child{margin-top:4px}
+.invoiceLine{position:relative;padding:12px 14px;gap:11px;cursor:pointer;min-height:69px}
+.invoiceLine+.invoiceLine{border-top:1px solid var(--line)}
+.invoiceLine:has(:checked){background:var(--soft)}
+.invoiceLine input{position:absolute;width:24px;height:24px;margin:0;opacity:0;cursor:pointer}
+.invoiceCheck{display:grid;place-items:center;width:24px;height:24px;border:1.5px solid var(--muted);border-radius:50%;flex:none;opacity:.5}
+.invoiceCheck svg{visibility:hidden;stroke-width:3}
+.invoiceLine input:checked+.invoiceCheck{border-color:transparent;background:#2458e8;color:white;opacity:1}
+.invoiceLine input:checked+.invoiceCheck svg{visibility:visible}
+.invoiceLine input:focus-visible+.invoiceCheck{outline:2px solid var(--accent);outline-offset:3px}
+.invoiceLine small{font-size:.8rem}
+.invoiceSave{padding:11px 0 0;margin-top:15px;bottom:0;padding-bottom:var(--safe)}
+.invoiceSave button.link{min-height:40px;padding:6px;font-size:.9rem}
+.invoiceSave .primary:disabled{background:var(--soft);color:var(--muted);box-shadow:none;opacity:1}
+.invoiceSave button:disabled{cursor:default}
+
+/* Week strip and the payments due on its seven days */
+.cal{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;overflow:hidden}
+.weekBar{margin:14px 0 6px;display:grid;grid-template-columns:44px minmax(0,1fr) 44px auto;align-items:center;gap:3px}
+.weekBar button{min-height:44px;font-weight:670;letter-spacing:-.032em}
+.weekArrow{color:var(--accent);border-radius:50%}
+.weekArrow:active,.dateRange:active{background:var(--soft)}
+.weekBar .weekToday{font-size:.91rem;position:relative;padding-inline:15px;margin-left:7px;color:var(--accent);isolation:isolate}
+.weekToday:before{content:'';position:absolute;inset:4px 0;background:var(--soft);border-radius:20px;z-index:-1}
+.weekBar .dateRange{font-size:1.07rem;gap:7px;border-radius:15px}
+.dateRange svg{color:var(--muted)}
+.cal .grid7{margin-bottom:4px}
+.cal+.section{margin-top:12px}
+.focusCard+.card,.weekDone[open] .card{margin-top:10px}
+.weekDone summary{padding:13px 5px 5px;font-size:.91rem}
+.weekDone summary span{flex:1}
+.weekDone .oneAction.allPaid{padding:15px;margin:0}
+.weekReminder,.weekEmpty{width:100%;padding:11px 14px;border-radius:16px;text-align:left;gap:10px;font-size:.86rem}
+.weekEmpty{color:var(--muted);min-height:54px;justify-content:center}
+.weekReminder{margin-top:10px;background:var(--sun-soft);color:var(--sun-ink);overflow-wrap:anywhere}
+.weekReminder.late{color:var(--red);background:var(--redBg)}
+.weekReminder span{flex:1}
+.weekReminder small{color:inherit;margin-top:2px}
+@media(max-width:370px){
+ .invoiceOptions button,.invoiceOptions label span{font-size:.81rem;gap:3px}
+ .invoiceTag{font-size:.69rem;padding:3px 5px;gap:3px}
+ .weekBar{grid-template-columns:38px minmax(0,1fr) 38px auto}
+ .weekBar .dateRange{font-size:.96rem;gap:4px}
+ .weekBar .weekToday{padding-inline:11px;margin-left:4px}
+}
+@media(max-width:335px){
+ .invoiceOptions label span,.invoiceOptions:not(.invoiceTabs) button{flex-direction:column;gap:2px}
+ .weekBar .dateRange{font-size:.89rem}
+}

@@ -11,9 +11,19 @@ Slovenský zápisník príjmov, výdavkov, predajov, payoutov, platieb a dlhov. 
 3. Prvýkrát otvor Finance z plochy s pripojením na internet. Stav nájdeš v **Nastavenia → Používanie offline**.
 4. Zadaj počiatočné sumy alebo zvoľ **Obnoviť z CSV**.
 
+## Faktúry
+
+Pri príjme, predaji aj payoute si vyber, či faktúru treba vystaviť. Pri podnikateľskom príjme sa predvolí **Chýba**, pri súkromnom **Netreba**. Rovnako sa zobrazia staršie zápisy bez uloženého stavu. Voľbu môžeš zmeniť aj priamo v detaile pohybu.
+
+V **Pohyby → Faktúry** vyhľadaj platiteľa, označ príjmy a zvoľ **Označiť ako hotové**. V zozname sú všetky mesiace. Po vyhľadaní sa **Vybrať všetky** vzťahuje len na zobrazené výsledky. Celú zmenu môžeš vrátiť jedným krokom. Finance eviduje stav faktúry. Samotný doklad si vystavíš osobitne.
+
+## Týždenné platby
+
+Posuň kalendár prstom doľava alebo doprava. Platba patrí do týždňa, na ktorý pripadá posledný deň splatnosti. Ťuknutím na dátum otvoríš detail dňa. Tlačidlom **Dnes** sa vrátiš na aktuálny týždeň s dnešným dátumom.
+
 ## Zálohy
 
-Pred zmenou zariadenia, adresy alebo prehliadača si v **Nastavenia → Záloha a obnova** stiahni CSV. Súbor obsahuje aj poznámky a nie je šifrovaný. Ulož si ho súkromne mimo repozitára. Obnova z pôvodného súboru nahradí aktuálne zápisy.
+Pred zmenou zariadenia, adresy alebo prehliadača si v **Nastavenia → Záloha a obnova** stiahni CSV. Súbor obsahuje aj stavy faktúr a poznámky. Nie je šifrovaný. Finance 1.2.0 načíta aj pôvodné CSV zálohy. Ulož si ho súkromne mimo repozitára. Obnova z pôvodného súboru nahradí aktuálne zápisy.
 
 ## Meny a aktualizácie
 

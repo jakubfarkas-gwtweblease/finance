@@ -58,7 +58,7 @@ function txAmount(t){
 }
 function txRow(t,showDay=true){
  let sub=[showDay?dayName(t.date):'',t.k==='sale'?esc(t.origin):t.k==='out'?esc(t.cat):'',t.a?acc(t.a):'Bez pohybu na účte'].filter(Boolean).join(' · ');
- return row('detail:'+t.id,imageKey[t.k],txTitle(t),sub,txAmount(t),({in:'green',pay:'green',out:'coral',fee:'coral',sale:'violet',refund:'green',tax:'amber',add:'amber',roll:'amber'})[t.k]||'')
+ return row('detail:'+t.id,imageKey[t.k],txTitle(t),sub,txAmount(t)+invoiceBadge(t),({in:'green',pay:'green',out:'coral',fee:'coral',sale:'violet',refund:'green',tax:'amber',add:'amber',roll:'amber'})[t.k]||'')
 }
 function txList(ts,max=80,key=''){
  if(!ts.length)return card(empty('Zatiaľ bez pohybov.'));
@@ -132,7 +132,7 @@ function render(){
  balance=ledger(D);theme();
  $('#nav').innerHTML=[['home','home','Prehľad'],['list','book','Pohyby'],['quick','plus','Pridať'],['stats','chart','Štatistiky'],['manage','grid','Správa']].map(([k,i,t])=>btn(k==='quick'?k:'tab:'+k,ic(i,k==='quick'?32:24)+(k==='quick'?'':'<span>'+t+'</span>'),k==='quick'?'fab':tab===k?'active':'',t)).join('');
  let title=({home:'Finance',list:'Pohyby',stats:'Štatistiky',manage:'Správa'})[tab];
- el.dataset.tab=tab;el.innerHTML=`<header><h1>${tab==='home'?'<img src="./apple.png" width="31" height="31" alt="">':''}${title}</h1>${['home','list'].includes(tab)?btn('month',mn(dt)+ic('down',15),'month'):tab==='stats'?btn('periodMenu', periods[period]+ic('down',15),'month'):''}${iconBtn('settings','settings','Nastavenia')}</header><div class="page">${({home:homeView,list:listView,stats:statsView,manage:manageView})[tab]()}</div>`;
+ el.dataset.tab=tab;el.innerHTML=`<header><h1>${tab==='home'?'<img src="./apple-touch-icon.png" width="31" height="31" alt="">':''}${title}</h1>${['home','list'].includes(tab)?btn('month',mn(dt)+ic('down',15),'month'):tab==='stats'?btn('periodMenu', periods[period]+ic('down',15),'month'):''}${iconBtn('settings','settings','Nastavenia')}</header><div class="page">${({home:homeView,list:listView,stats:statsView,manage:manageView})[tab]()}</div>`;
  fit()
 }
 function fit(){
@@ -152,9 +152,14 @@ function calendar(){
  for(let o of dueDates(D,first,last))if(!o.tx)(meta[o.due]??={}).b=dueState(o,now);
  let html='';for(let d=first;d<=last;d=plus(d,1)){
   let m=meta[d]||{};
-  html+=btn('day:'+d,`<b>${+d.slice(8)}</b><span>${m.i?'<i></i>':''}${m.e?'<i class="exp"></i>':''}${m.b?'<i class="due '+m.b+'"></i>':''}</span>`,(d===dt?'sel ':'')+(month(d)!==month(dt)?'dim ':'')+(d===now?'current':''),day(d,true))
+  html+=btn('day:'+d,`<b>${+d.slice(8)}</b><span>${m.i?'<i></i>':''}${m.e?'<i class="exp"></i>':''}${m.b?'<i class="due '+m.b+'"></i>':''}</span>`,(d===dt?'sel ':'')+(expanded&&month(d)!==month(dt)?'dim ':'')+(d===now?'current':''),day(d,true))
  }
- return `<div class="cal"><div class="section"><h2>${expanded?'Kalendár':first===week(now)?'Tento týždeň':'Týždeň'}</h2>${btn('expand',(expanded?'Týždeň':day(first)+' – '+day(last))+ic('calendar',19),'calLink')}</div><div class="grid7">${dows.map(n=>'<span>'+n+'</span>').join('')}${html}</div></div>`
+ const label=expanded?mn(dt):day(first)+' – '+day(last);
+ const toggle=btn('expand',label+ic(expanded?'up':'down',15),'dateRange',label+(expanded?', zobraziť týždeň':', zobraziť mesiac'));
+ return `<section class="cal" aria-label="Kalendár"><div class="weekBar">
+ ${iconBtn('week:-1','left','Predošlý týždeň','weekArrow')}${toggle}${iconBtn('week:1','right','Nasledujúci týždeň','weekArrow')}
+ ${btn('weekToday','Dnes','weekToday')}</div>
+ <div class="grid7">${dows.map(n=>'<span>'+n+'</span>').join('')}${html}</div></section>`
 }
 
 function dayCard(){
@@ -177,7 +182,7 @@ function movements(){
  return Object.entries(groups).map(([date,ts])=>head(dayName(date))+card(ts.map(t=>txRow(t,false)).join(''))).join('')||card(empty('Žiadne zodpovedajúce pohyby.','quick','Pridať pohyb'))
 }
 function listView(){
- return `<div class="finder">${ic('search')}<input type="search" id="search" placeholder="Hľadať pohyb" value="${esc(query)}" aria-label="Hľadať pohyb">${iconBtn('filters','settings','Filtre','flat '+(accFilter||kindFilter||curFilter?'selected':''))}</div><div class="chips">${Object.entries({all:'Mesiac',inc:'Príjmy',exp:'Výdavky',sale:'Predaj',trading:'Trading',move:'Prevody',loans:'Dlhy',any:'Celá história'}).map(([id,t])=>btn('filter:'+id,t,filter===id?'sel':'')).join('')}</div><div id="results">${movements()}</div>`
+ return `<div class="finder">${ic('search')}<input type="search" id="search" placeholder="Hľadať pohyb" value="${esc(query)}" aria-label="Hľadať pohyb">${iconBtn('filters','settings','Filtre','flat '+(accFilter||kindFilter||curFilter?'selected':''))}</div>${invoiceShortcut()}<div class="chips">${Object.entries({all:'Mesiac',inc:'Príjmy',exp:'Výdavky',sale:'Predaj',trading:'Trading',move:'Prevody',loans:'Dlhy',any:'Celá história'}).map(([id,t])=>btn('filter:'+id,t,filter===id?'sel':'')).join('')}</div><div id="results">${movements()}</div>`
 }
 const periods={week:'Týždeň',month:'Mesiac',quarter:'Štvrťrok',year:'Rok',custom:'Vlastné'};
 function bounds(){
@@ -258,12 +263,16 @@ function txForm(k,old=null,propId='',acct='',currency='',parent=''){
  k==='out'?field('name','Na čo',t.name,'required','Napr. obed')+chooseLabel(D.cats,t.cat||last?.cat,'cat','Kategória','Nová kategória'):
  k==='pay'?field('pct','Rezerva na dane (%)',t.pct??D.tax,'inputmode="decimal" required')+liveDiv:
  tax?field('name','Účel čerpania',t.name,'required','Napr. úhrada dane')+liveDiv:'');
- let date=t.date||quickDate||now;
+ let date=t.date||quickDate||now,type=t.kind||src?.kind||(tr||tax?'biz':last?.kind||'priv');
  let html=(src?info('Z payoutu '+prop(src.prop)+' · '+day(src.date,true)+'<br>Po predošlých prevodoch zostáva na prevod najviac '+money(Core.payoutLeft(D,src,t.id),src.c)+'.'):'')+specific+account(a,'a',move?'Z účtu':k==='in'||sale||k==='pay'||k==='refund'?'Na účet':'Z účtu')+
  (move?account(t.b||a,'b','Na účet')+duo(numField('got','Prijatá suma',t.got),curr(t.to||(c==='EUR'?'USD':'EUR'),'to','Prijatá mena'))+liveDiv:'')+
- '<div class="hint" id="available"></div>'+duo(dateField('date',sale?'Prijaté dňa':'Dátum',date),kind(t.kind||src?.kind||(tr||tax?'biz':last?.kind||'priv')))+note(t.note)+
+ '<div class="hint" id="available"></div>'+duo(dateField('date',sale?'Prijaté dňa':'Dátum',date),kind(type))+invoiceChooser({k,kind:type,invoice:t.invoice})+note(t.note)+
  (tax?info('Potvrdením sa zníži rezerva aj zostatok účtu. Zadaj iba skutočnú daňovú alebo účtovnú platbu.'):'');
  function change(target){
+  if(target?.name==='kind'&&Core.has({k})){
+   const state=Core.invoiceState({k,kind:target.value});
+   inside.querySelector('input[name=invoice][value="'+state+'"]').checked=true
+  }
   if(tr){
    let pr=lookup(D.props,val('prop'));setHtml('#propNote',esc(pr.note));if(target?.name==='prop')$('[name=c]').value=pr.c
   }
@@ -285,6 +294,7 @@ function txForm(k,old=null,propId='',acct='',currency='',parent=''){
  }
  show(old?'Upraviť pohyb':ruleName(k),html,f=>{
   let z={id:t.id||uid(),k,date:f.date,a:f.a,c:f.c||'EUR',kind:f.kind,n:sale?0:cents(f.n),note:f.note.trim()};
+  if(Core.has(z))z.invoice=f.invoice;
   if(k==='in')z.source=f.source==='__custom__'?f.custom.trim():f.source;
   if(f.custom)check(f.custom.trim()!=='__custom__','Vyber iný názov.');
   if(k==='out'){z.name=f.name.trim();z.cat=f.cat==='__custom__'?f.custom.trim():f.cat}
@@ -328,7 +338,7 @@ function detail(id){
   if(moves.length)extra+=head('Prevody z payoutu')+txList(moves,Infinity)
  }
  if(t.payout)extra=minor('detail:'+t.payout,'Pôvodný payout');
- show(displayType(t.k),card('<div class="pad">'+h+'</div>')+extra+(!t.occ&&!t.debt?minor('editTx:'+id,'Upraviť pohyb'):debt?minor('debt:'+debt.id,'Detail dlhu'):'')+del('tx',id,t.occ?'Vrátiť medzi nezaplatené':'Odstrániť pohyb'))
+ show(displayType(t.k),invoiceChooser(t,true)+card('<div class="pad">'+h+'</div>')+extra+(!t.occ&&!t.debt?minor('editTx:'+id,'Upraviť pohyb'):debt?minor('debt:'+debt.id,'Detail dlhu'):'')+del('tx',id,t.occ?'Vrátiť medzi nezaplatené':'Odstrániť pohyb'))
 }
 function filters(){
  show('Filtrovať pohyby',select('a','Účet',[['','Všetky účty'],...accList()],accFilter)+select('c','Mena',[['','Všetky meny'],...currencies],curFilter)+select('kind','Typ',[['','Všetky'],['priv','Súkromné'],['biz','Podnikateľské']],kindFilter)+minor('clearFilters','Zrušiť filtre'),f=>{accFilter=f.a;kindFilter=f.kind;curFilter=f.c;closeAll();render()},'Použiť')
@@ -550,7 +560,7 @@ function manualRates(){
  let map={};for(let c of currencies.slice(1))if(f[c])map[c]=rawNum(f[c]);d.rates=map;d.rateDay=Object.keys(map).length?f.day:''
  }))
 }
-const VERSION='1.1.2';
+const VERSION='1.2.0';
 function settings(){
  show('Nastavenia',head('Vzhľad')+'<div class="chips themes">'+[['light','Svetlý'],['dark','Tmavý'],['system','Systém']].map(([key,v])=>btn('theme:'+key,v,D.theme===key?'sel':'')).join('')+'</div>'+
  card(row('hide',hidden?'hidden':'eye',hidden?'Zobraziť sumy':'Skryť sumy v prehľadoch')+row('taxPct','shield','Rezerva na dane',D.tax+' % pri novom payoute','', 'violet')+row('labels','tag','Zdroje a kategórie'))+
@@ -562,7 +572,7 @@ function historyScreen(){
  show('História zmien',info('Obnova vráti stav pred vybraným krokom vrátane všetkých neskorších úprav. Uchováva sa posledných 15 stavov na tomto zariadení.')+card(historyList.map((h,i)=>row('restore:'+i,'time',esc(h.label),new Date(h.date).toLocaleString('sk-SK'))).join('')||empty('Zatiaľ bez úprav.')))
 }
 function backup(){
- show('Záloha a obnova',info('Jeden CSV súbor obsahuje účty, zostatky, pohyby, dlhy, termíny, kurzy, nastavenia a poznámky. História vrátených krokov sa neprenáša. Záloha nie je šifrovaná.')+
+ show('Záloha a obnova',info('Jeden CSV súbor obsahuje účty, zostatky, pohyby, stavy faktúr, dlhy, termíny, kurzy, nastavenia a poznámky. História vrátených krokov sa neprenáša. Záloha nie je šifrovaná.')+
  primary('export','Stiahnuť zálohu CSV')+minor('import','Obnoviť z CSV')+info('Na iPhone vyber v Súboroch umiestnenie „Na mojom iPhone“, ak chceš súbor len v zariadení. Na obnovenie použi pôvodný neupravený súbor Finance.'))
 }
 function exportCSV(){
@@ -615,6 +625,9 @@ function action(b){
  case 'month':return monthPicker();
  case 'year':$('#year').textContent=Math.min(2198,Math.max(1901,+$('#year').textContent+Number(i)));return;
  case 'today':case 'pickMonth':{let mo=a==='today'?month(now):$('#year').textContent+'-'+i+'-01';dt=month(now)===mo?now:mo;activeDate='';if(filter==='any')filter='all';closeAll();return render()}
+ case 'week':return moveWeek(Number(i));
+ case 'weekToday':return moveWeek(0);
+ case 'clearDay':activeDate='';return render();
  case 'expand':expanded=!expanded;return render();
  case 'day':activeDate=activeDate===i?'':i;dt=i;return render();
  case 'hide':hidden=!hidden;closeAll();return render();
@@ -622,6 +635,11 @@ function action(b){
  case 'quick':case 'quickDay':quickDate=a==='quickDay'&&dt<=now?dt:'';return quick();
  case 'new':if(i==='fee')return;if(!modal.open)quickDate='';return txForm(i,null,j);
  case 'detail':return detail(i);
+ case 'invoice':return markInvoices([i],j);
+ case 'invoices':return invoiceList();
+ case 'invoiceTab':return invoiceTab(i);
+ case 'checkInvoices':return invoiceSelection(true);
+ case 'batch':return markInvoices($$('#invoiceRows input:checked').map(n=>n.value),i);
  case 'payoutMove':{let p=lookup(D.tx,i);quickDate='';return txForm('move',null,'',p.a,p.c,i)}
  case 'editTx':{let t=lookup(D.tx,i);return txForm(t.k,t)}
  case 'cost':$('#costs').insertAdjacentHTML('beforeend',costRow());$('#costs .cost:last-child input').focus();return;
@@ -705,7 +723,7 @@ function wake(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
 async function boot(){
  try{
-  await openDB();render();setInterval(wake,60000);
+  await openDB();bindWeekNavigation();render();setInterval(wake,60000);
   if('serviceWorker' in navigator&&location.protocol!=='file:'){
    try{reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})}catch(e){console.warn('Offline inštalácia sa nepodarila.')}
   }

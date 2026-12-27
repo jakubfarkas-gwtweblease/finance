@@ -59,28 +59,49 @@ function billRow(o){
  let left=stamp(glyph)+`<span class="name"><b>${esc(o.b.name)}</b><small>${dateBadge(o)}</small></span><b class="value">${money(o.b.n,o.b.c,true)}</b>`;
  return `<div class="billRow ${state}">${btn('occ:'+o.id,left,'row')}${o.tx?'':iconBtn('payBill:'+o.id,'check','Zaplatiť '+o.b.name,'tick')}</div>`
 }
-function billFocus(os){
- let pending=os.filter(o=>!o.tx),main=pending[0],roll=os.filter(o=>o.tx?.k==='roll');
- if(!main){
-  if(!os.length)return btn('newBill',stamp('calendar')+'<span><b>Pridať platbu</b><small>Suma, termín a opakovanie</small></span>'+ic('plus',20),'oneAction');
-  return btn('bills',stamp(roll.length?'debt':'ok',roll.length?'amber':'green')+'<span><b>'+(roll.length?'Žiadne ďalšie platby':'Všetko zaplatené')+'</b><small>'+(roll.length?'Presunuté do dlhu · '+roll.length:mn(dt)+' · '+os.length+' z '+os.length)+'</small></span>'+ic('right',19),'oneAction '+(roll.length?'':'allPaid'))
- }
- const state=dueState(main,now),extra=pending.length-1;
- let plans=extra?btn('bills',`<span>${esc(pending[1].b.name)} · ${dateBadge(pending[1])}</span>${extra>1?'<b>+'+(extra-1)+'</b>':'<b>'+money(pending[1].b.n,pending[1].b.c,true)+'</b>'}`,'nextHint '+dueState(pending[1],now)):'';
+function billFocus(main){
+ const state=dueState(main,now);
  return `<div class="focusCard ${state}"><div class="focusRow">
  ${btn('occ:'+main.id,`<span class="when">${ic(state==='late'?'alert':'clock',16)}${dateBadge(main)}</span><b>${esc(main.b.name)}</b><strong>${money(main.b.n,main.b.c)}</strong>`,'focusTitle')}
  ${btn('payBill:'+main.id,ic('check',18)+' Zaplatené','payTap','Zaplatiť '+main.b.name)}
- </div>${plans}</div>`
+ </div></div>`
+}
+function weekData(data,date){
+ const lo=Core.week(date),hi=Core.plus(lo,6),os=dueDates(data,lo,hi);
+ return {lo,hi,open:os.filter(o=>!o.tx),resolved:os.filter(o=>o.tx)}
+}
+function weekAgenda(monthRows){
+ const {lo,hi,open,resolved}=weekData(D,dt);
+ let html=head('Platby v týždni','bills','Všetky platby');
+ if(!D.bills.length)return html+btn('newBill',stamp('calendar')+'<span><b>Pridať platbu</b><small>Suma, termín a opakovanie</small></span>'+ic('plus',20),'oneAction');
+ if(!open.length&&!resolved.length)html+=card('<div class="weekEmpty">'+ic('calendar',19)+'V tomto týždni nie je nič na úhradu.</div>');
+ if(open.length){
+  html+=billFocus(open[0]);
+  if(open.length>1)html+=card(open.slice(1).map(billRow).join(''));
+ }
+ if(resolved.length){
+  const rolled=resolved.filter(o=>o.tx.k==='roll').length;
+  const title=!open.length&&!rolled?'Všetko zaplatené':'Vybavené';
+  html+=`<details class="weekDone"><summary class="${!open.length&&!rolled?'oneAction allPaid':''}">${ic(rolled?'bill':'ok',19)}<span>${title} (${resolved.length})</span></summary>${card(resolved.map(billRow).join(''))}</details>`
+ }
+ // Current-week reminders are kept separate from that week's actual deadlines.
+ if(lo===week(now)){
+  const outside=(month(dt)===month(now)?monthRows:upcoming(D,now,now)).filter(o=>!o.tx&&(o.due<lo||o.due>hi&&o.due<=plus(now,7)));
+  for(const [label,rows] of [['Po termíne z minulých týždňov',outside.filter(o=>o.due<lo)],['Budúci týždeň',outside.filter(o=>o.due>hi)]]){
+   if(!rows.length)continue;
+   const o=rows[0],target=rows.length===1?'occ:'+o.id:o.due<lo?'bills':'week:1';
+   html+=btn(target,ic(o.due<lo?'alert':'clock',17)+'<span><b>'+label+(rows.length>1?' ('+rows.length+')':'')+'</b><small>'+esc(o.b.name)+' · '+day(o.due)+'</small></span><b>'+money(o.b.n,o.b.c,true)+'</b>'+ic('right',15),'weekReminder '+dueState(o,now))
+  }
+ }
+ return html
 }
 function homeView(){
  let r=report(D,month(dt),end(dt)),prev=report(D,shift(dt,-1),plus(month(dt),-1)),os=upcoming(D,dt,now);
  let start=!D.tx.length&&!D.accounts.some(a=>Object.keys(a.open).length)&&!D.bills.length&&!D.debts.length;
- let urgent=os.some(o=>!o.tx&&o.due<=plus(now,7));
- let agenda=(os.length&&os.every(o=>o.tx)?'':head(urgent?'Na úhradu':os.some(o=>!o.tx)?'Najbližšia platba':'Platby',os.length||D.bills.length?'bills':'','Všetky platby'))+billFocus(os);
  let intro=card(`<div class="start"><div class="flex">${stamp('wallet')}<div><h3>Začni so zostatkami</h3><p>Zadaj, koľko máš na účtoch a v hotovosti.</p></div></div>${duo(primary('initial','Zadať sumy'),minor('import','Obnoviť z CSV'))}</div>`);
  let funds=`<div class="funds">${btn('wallet',`<span>${ic('wallet',18)}Voľné peniaze</span><b class="fit">${total(balance.free)}</b>`)}${btn('tax',`<span>${ic('lock',17)}Na dane</span><b class="fit">${total(balance.lock)}</b>`)}</div>`;
- let cal=calendar()+(activeDate?dayCard():'');
- return hero(r,prev,os)+(start?intro+agenda:agenda)+cal+(!start?head('Moje peniaze','wallet','Účty')+funds:'')+
+ let cal=calendar()+(activeDate?dayCard()+minor('clearDay',ic('calendar',17)+' Celý týždeň'):weekAgenda(os));
+ return hero(r,prev,os)+invoiceShortcut(true)+(start?intro:'')+cal+(!start?head('Moje peniaze','wallet','Účty')+funds:'')+
  (r.rows.length&&!activeDate?head('Posledné pohyby','journalMonth','Všetky')+txList(dateSort(r.rows).slice(0,3)):'')
 }
 function bills(){
@@ -373,5 +394,5 @@ function hookGraph(){
  })
 }
 if(typeof document!=='undefined')hookGraph();
-if(typeof module!=='undefined')module.exports={dueState,dueDates,upcoming,series};
+if(typeof module!=='undefined')module.exports={dueState,dueDates,upcoming,weekData,series};
 
