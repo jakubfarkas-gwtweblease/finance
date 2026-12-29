@@ -369,7 +369,7 @@ function manageView(){
  row('wallet','wallet','Účty a hotovosť','Čistý majetok',total(worth(D)),'green')+
  row('bills','bill','Platby','Termíny a opakovanie')+
  row('debts','debt','Dlhy','Dlhujem aj dlžia mi',total(debtMap(D,'owe')),'amber')+
- row('rates','coins','Meny a kurzy',D.rateDay?'Kurzy z '+day(D.rateDay,true):'Aktualizácia na vyžiadanie','','violet'))+
+ row('rates','coins','Meny a kurzy',currentRateDay()?'Kurzy z '+day(currentRateDay(),true):'Aktualizácia na vyžiadanie','','violet'))+
  head('Trading a predaj')+card(row('trading','trend','Trading','Firmy, účty a payouty')+row('tax','lock','Rezerva na dane',D.tax+' % z nových payoutov',total(balance.lock),'violet')+row('sales','bag','Predaj','Moje predané veci','','green'))+
  head('Údaje','settings','Nastavenia')+card(row('history','time','Vrátiť zmenu','História posledných úprav')+row('backup','download','Záloha a obnova','CSV'))
 }

@@ -23,8 +23,8 @@ Posuň kalendár prstom doľava alebo doprava. Platba patrí do týždňa, na kt
 
 ## Zálohy
 
-Pred zmenou zariadenia, adresy alebo prehliadača si v **Nastavenia → Záloha a obnova** stiahni CSV. Súbor obsahuje aj stavy faktúr a poznámky. Nie je šifrovaný. Finance 1.2.0 načíta aj pôvodné CSV zálohy. Ulož si ho súkromne mimo repozitára. Obnova z pôvodného súboru nahradí aktuálne zápisy.
+Pred zmenou zariadenia, adresy alebo prehliadača si v **Nastavenia → Záloha a obnova** stiahni CSV. Súbor obsahuje aj stavy faktúr a poznámky. Nie je šifrovaný. Finance načíta aj pôvodné CSV zálohy. Ulož si ho súkromne mimo repozitára. Obnova z pôvodného súboru nahradí aktuálne zápisy.
 
 ## Meny a aktualizácie
 
-Kurzy môžeš zadať ručne alebo si ich na vyžiadanie načítať cez Frankfurter. Požiadavka na kurzy neobsahuje tvoje pohyby. Na kontrolu novej verzie a stiahnutie kurzov potrebuješ internet.
+Na výber máš iba EUR, USD, GBP, THB, CZK a AED. Základom je EUR. Zvyšných päť kurzov môžeš zadať ručne alebo ich načítať tlačidlom **Aktualizovať kurzy** cez Frankfurter. Staršie záznamy v iných menách si zachovajú pôvodnú menu a posledný uložený kurz. Tieto kurzy sa už neaktualizujú. Požiadavka na kurzy neobsahuje tvoje pohyby. Na kontrolu novej verzie a stiahnutie kurzov potrebuješ internet.

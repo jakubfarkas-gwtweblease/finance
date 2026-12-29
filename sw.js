@@ -1,6 +1,6 @@
 'use strict';
 const KEY='finance-'+self.registration.scope+'-';
-const VERSION='1.2.0',CACHE=KEY+VERSION;
+const VERSION='1.2.1',CACHE=KEY+VERSION;
 const FILES=['./','./style.css','./core.js','./backup.js','./icons.js','./ui.js','./apple.png','./apple-touch-icon.png','./icon.png','./vrchy.webp','./svitanie.webp','./polara.webp','./visual.js','./journal.js','./app.webmanifest'];
 const url=f=>new URL(f,self.registration.scope).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{

@@ -34,7 +34,7 @@ function read(s){
  let d=JSON.parse(rows[1].at(-1));
  for(let k of Object.keys(lists))d[k]=[];
  for(let row of rows.slice(2)){Core.check(Object.hasOwn(lists,row[0])&&row.length===header.length+(legacy?0:1));d[row[0]].push(JSON.parse(row.at(-1)))}
- Core.validate(d);
+ Core.validateStored(d);
  Core.check(write(d,legacy).replace(/\r\n/g,'\n')===s);return d
 }
 return {read,write}

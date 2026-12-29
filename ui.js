@@ -1,5 +1,5 @@
 'use strict';
-const {currencies,types,uid,copy,fresh,pad,iso,today,plus,days,month,shift,end,dayOf,week,validDay,lookup,cents,check,flow,lump,pack,combine,eur,reserve,sorted,ledger,schedule,occurrences,countGrowth,growth,debtState,debtMap,worth,report,validate}=Core;
+const {currencies,activeCurrency,quotes,types,uid,copy,fresh,pad,iso,today,plus,days,month,shift,end,dayOf,week,validDay,lookup,cents,check,flow,lump,pack,combine,eur,reserve,sorted,ledger,schedule,occurrences,countGrowth,growth,debtState,debtMap,worth,report,validate}=Core;
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const el=$('#main'),modal=$('#modal'),inside=$('.wrap'),toast=$('#toast');
 let db,D=fresh(),rev=0,historyList=[],busy=false,tab='home',hidden=false,now=today(),dt=now,expanded=false,stack=[],tm;
@@ -77,7 +77,7 @@ function openDB(){
  return new Promise((ok,fail)=>{
  let r=indexedDB.open('finance.sk.private.v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('local');
  r.onerror=()=>fail(r.error);r.onsuccess=()=>{db=r.result;let t=db.transaction('local'),s=t.objectStore('local'),r1=s.get('main'),r2=s.get('undo');
- t.oncomplete=()=>{try{if(r1.result){D=validate(r1.result.d);rev=r1.result.rev;backupDate=r1.result.backupDate||''} historyList=r2.result||[];ok()}catch(e){fail(e)}};
+ t.oncomplete=()=>{try{if(r1.result){D=Core.validateStored(r1.result.d);rev=r1.result.rev;backupDate=r1.result.backupDate||''} historyList=r2.result||[];ok()}catch(e){fail(e)}};
  t.onabort=()=>fail(t.error)}
  })
 }
@@ -93,7 +93,8 @@ async function commit(label,fn,opts={}){
  if(busy)return;
  busy=true;
  try{
-  let next=copy(D);fn(next);validate(next);
+  let next=copy(D);fn(next);
+  if(opts.undo||opts.restore)Core.validateStored(next);else validate(next,today(),D);
   let hist=opts.undo?historyList.slice(1):[{label,date:Date.now(),d:D},...historyList].slice(0,15);
   await persist(next,hist);D=next;historyList=hist;
   if(opts.reset)resetUI();
@@ -230,7 +231,12 @@ function opts(list,val){return list.map(x=>{let [k,t]=Array.isArray(x)?x:[x,x];r
 function select(k,t,list,v){return `<label class="field"><span>${t}</span><select name="${k}">${opts(list,v)}</select>${ic('down',16)}</label>`}
 const accList=()=>D.accounts.map(a=>[a.id,a.name]);
 const account=(v,k='a',t='Účet')=>select(k,t,accList(),v);
-const curr=(v='EUR',k='c',t='Mena')=>select(k,t,currencies,v);
+function curr(v='EUR',k='c',t='Mena'){
+ if(activeCurrency(v))return select(k,t,currencies,v);
+ // Do not silently relabel an old balance as EUR.
+ return `<label class="field"><span>${t} · pôvodne ${esc(v)}</span><select name="${k}" required><option disabled selected value="">Vyber menu</option>${opts(currencies)}</select>${ic('down',16)}</label>`
+}
+const archivedCurrencyNote=()=>info('Táto mena je už len v histórii. Pre nové zápisy vyber jednu z dostupných mien.');
 const kind=k=>select('kind','Typ',[['priv','Súkromný'],['biz','Podnikateľský']],k);
 const note=v=>field('note','Poznámka',v,'','Voliteľné');
 const val=k=>inside.querySelector('[name="'+k+'"]')?.value??'';
@@ -251,10 +257,14 @@ let quickDate='';
 function txForm(k,old=null,propId='',acct='',currency='',parent=''){ 
  let src=lookup(D.tx,old?.payout||parent);
  let t=old||{},tr=['fee','refund','pay'].includes(k),sale=k==='sale',move=k==='move',tax=k==='tax';
- let p=lookup(D.props,t.prop||propId)||D.props[0],last=D.tx.slice().reverse().find(x=>x.k===k);
+ const props=tr?D.props.filter(x=>activeCurrency(x.c)||x.id===t.prop):[];
+ let p=lookup(props,t.prop||propId)||props[0],last=D.tx.slice().reverse().find(x=>x.k===k&&activeCurrency(x.c));
+ if(tr&&propId&&!lookup(props,propId))return show('Mena účtu',archivedCurrencyNote()+minor('prop:'+propId,'Upraviť účet'));
+ if(old&&(!activeCurrency(t.c)||move&&!activeCurrency(t.to)))return show('Pôvodný pohyb',archivedCurrencyNote());
+ if(currency&&!activeCurrency(currency))return show('Mena pohybu',archivedCurrencyNote());
  if(tr&&!p)return show('Tradingový účet',info('Najskôr priraď účet k prop firme. Potom ho budeš pri každom ďalšom zápise len vyberať.')+primary('prop::'+k,'Pridať tradingový účet')+minor('firm','Pridať firmu'));
  let a=t.a||acct||last?.a||(sale&&lookup(D.accounts,'acc3')?'acc3':D.accounts[0].id),c=t.c||currency||(tr?p.c:sale?'EUR':last?.c||'EUR');
- let pick=tr?select('prop','Firma a účet',D.props.map(x=>[x.id,lookup(D.firms,x.firm).name+' · '+x.name]),p.id)+'<div class="hint" id="propNote"></div>':'';
+ let pick=tr?select('prop','Firma a účet',props.map(x=>[x.id,lookup(D.firms,x.firm).name+' · '+x.name]),p.id)+'<div class="hint" id="propNote"></div>':'';
  let specific=sale?field('name','Čo si predal',t.name,'required','Napr. stromček')+select('origin','Odkiaľ je vec',['Bazoš','Willhaben','Iné'],t.origin)+
  duo(numField('price','Predané za (€)',t.price),numField('share','Môj zisk (€)',t.share))+info('Do „Môj zisk“ zadaj svoj podiel pred nákladmi. Náklady zadaj iba tu, aby sa neodpočítali dvakrát.')+
  '<div id="costs">'+(t.costs||[]).map(costRow).join('')+'</div>'+btn('cost',ic('plus',17)+' Pridať náklad','link')+liveDiv:
@@ -274,7 +284,7 @@ function txForm(k,old=null,propId='',acct='',currency='',parent=''){
    inside.querySelector('input[name=invoice][value="'+state+'"]').checked=true
   }
   if(tr){
-   let pr=lookup(D.props,val('prop'));setHtml('#propNote',esc(pr.note));if(target?.name==='prop')$('[name=c]').value=pr.c
+   let pr=lookup(D.props,val('prop'));setHtml('#propNote',esc(pr.note));if(target?.name==='prop'&&activeCurrency(pr.c))$('[name=c]').value=pr.c
   }
   let cc=val('c')||'EUR',aa=val('a'),n=asCents(val('n'));
   toggle('#customBox',val('source')==='__custom__'||val('cat')==='__custom__');
@@ -334,11 +344,11 @@ function detail(id){
  if(t.k==='pay'){
   let moves=D.tx.filter(z=>z.payout===id),left=Core.payoutLeft(D,t);
   if(moves.length)h+=line('Prevedené z payoutu',m(t.n-reserve(t)-left));
-  if(left>0)extra+=primary('payoutMove:'+id,'Previesť alebo zameniť časť');
+  if(left>0&&activeCurrency(t.c))extra+=primary('payoutMove:'+id,'Previesť alebo zameniť časť');
   if(moves.length)extra+=head('Prevody z payoutu')+txList(moves,Infinity)
  }
  if(t.payout)extra=minor('detail:'+t.payout,'Pôvodný payout');
- show(displayType(t.k),invoiceChooser(t,true)+card('<div class="pad">'+h+'</div>')+extra+(!t.occ&&!t.debt?minor('editTx:'+id,'Upraviť pohyb'):debt?minor('debt:'+debt.id,'Detail dlhu'):'')+del('tx',id,t.occ?'Vrátiť medzi nezaplatené':'Odstrániť pohyb'))
+ show(displayType(t.k),invoiceChooser(t,true)+card('<div class="pad">'+h+'</div>')+extra+(!t.occ&&!t.debt?(activeCurrency(t.c)&&(!t.to||activeCurrency(t.to))?minor('editTx:'+id,'Upraviť pohyb'):archivedCurrencyNote()):debt?minor('debt:'+debt.id,'Detail dlhu'):'')+del('tx',id,t.occ?'Vrátiť medzi nezaplatené':'Odstrániť pohyb'))
 }
 function filters(){
  show('Filtrovať pohyby',select('a','Účet',[['','Všetky účty'],...accList()],accFilter)+select('c','Mena',[['','Všetky meny'],...currencies],curFilter)+select('kind','Typ',[['','Všetky'],['priv','Súkromné'],['biz','Podnikateľské']],kindFilter)+minor('clearFilters','Zrušiť filtre'),f=>{accFilter=f.a;kindFilter=f.kind;curFilter=f.c;closeAll();render()},'Použiť')
@@ -427,6 +437,7 @@ function occDetail(id){
 }
 function settle(id,roll){
  let o=getOcc(id),b=o.b,list=D.debts.filter(x=>x.side==='owe'&&x.c===b.c);
+ if(!activeCurrency(b.c))return show('Mena platby',archivedCurrencyNote()+minor('plan:'+b.id,'Nastavenia platby'));
  let h=card('<div class="pad">'+line(esc(b.name),money(b.n,b.c))+line('Termín',deadline(o))+'</div>')+
  (roll?select('debt','Pridať do dlhu',[['','Vytvoriť nový dlh'],...list.map(v=>[v.id,v.name+' · '+v.person])])+'<div id="newPerson">'+field('person','Komu dlžím',b.name,'required')+'</div>'+info('Platba sa presunie do dlhu. Zostatok účtu sa zníži až pri splatení.'):account(b.a,'a','Zaplatené z účtu')+'<div id="available" class="hint"></div>')+
  dateField('date',roll?'Dátum presunu':'Zaplatené dňa',now)+note('')+(!roll?minor('roll:'+id,'Presunúť do dlhu'):'');
@@ -492,6 +503,7 @@ function growthForm(id){
 }
 function debtTx(id,k){
  let b=lookup(D.debts,id),rep=k==='repay',out=rep===(b.side==='owe'),rule=b.rules.some(x=>!x.stop);
+ if(!activeCurrency(b.c))return show('Mena dlhu',archivedCurrencyNote());
  show(rep?'Zapísať splátku':'Navýšiť dlh',line(esc(b.name),money(debtState(D,b).rem,b.c))+numField('n','Suma ('+b.c+')')+dateField('date','Dátum',now)+
  select('a',out?'Z účtu':'Na účet',rep?accList():[['','Bez pohybu na účte'],...accList()])+'<div id="available" class="hint"></div>'+
  (rep&&rule?select('stop','Po úplnom splatení',[['yes','Ukončiť navyšovanie'],['no','Ponechať navyšovanie']]):'')+note(''),f=>commit(rep?'Splátka zapísaná':'Dlh navýšený',d=>{
@@ -523,44 +535,52 @@ function accountDetail(id){
 function opening(c,n){return '<div class="cost">'+curr(c,'opening','Mena')+numField('openingAmount','Na začiatku',n,false)+iconBtn('removeCost','minus','Odstrániť menu','flat')+'</div>'}
 function editAccount(id){
  let a=lookup(D.accounts,id)||{id:uid(),open:{}};
+ const entries=Object.entries(a.open),archived=entries.filter(([c])=>!activeCurrency(c));
+ const rows=entries.filter(([c])=>activeCurrency(c)).map(([c,n])=>opening(c,n)).join('');
  show(id?'Upraviť účet':'Nový účet',field('name','Názov',a.name,'required')+info('Počiatočné sumy pred všetkými zápismi na účte. Zmenou prepočítaš aj históriu.')+
- '<div id="openings">'+(Object.entries(a.open).map(([c,n])=>opening(c,n)).join('')||opening('EUR',0))+'</div>'+btn('opening',ic('plus',17)+' Pridať menu','link')+(id&&D.accounts.length>1?del('accounts',id):''),f=>commit('Účet uložený',d=>{
-  let open={};for(let row of $$('#openings .cost')){let c=row.querySelector('select').value;check(!(c in open),'Mena sa opakuje.');open[c]=cents(row.querySelector('input').value||'0',true)}
+ archived.map(([c,n])=>line('Pôvodný zostatok',money(n,c))).join('')+
+ '<div id="openings">'+(rows||(!archived.length?opening('EUR',0):''))+'</div>'+btn('opening',ic('plus',17)+' Pridať menu','link')+(id&&D.accounts.length>1?del('accounts',id):''),f=>commit('Účet uložený',d=>{
+  let open=Object.fromEntries(archived);for(let row of $$('#openings .cost')){let c=row.querySelector('select').value;check(!(c in open),'Mena sa opakuje.');open[c]=cents(row.querySelector('input').value||'0',true)}
   upsert(d,'accounts',{id:a.id,name:f.name.trim(),open})
  }))
 }
 function taxScreen(){
- let parts=D.accounts.flatMap(a=>noZero(balance.accounts[a.id].lock).map(([c,n])=>row('taxUse:'+a.id+':'+c,'lock',esc(a.name),c+' · Čerpať na dane',money(n,c),'violet'))).join('');
+ let parts=D.accounts.flatMap(a=>noZero(balance.accounts[a.id].lock).map(([c,n])=>!activeCurrency(c)?line(esc(a.name),money(n,c)):row('taxUse:'+a.id+':'+c,'lock',esc(a.name),c+' · Čerpať na dane',money(n,c),'violet'))).join('');
  show('Rezerva na dane',card('<div class="pad">'+line('Odložené spolu',total(balance.lock))+line('Predvolené percento',D.tax+' %')+'</div>')+
  info('Rezerva je súčasťou zostatku, ale nedá sa minúť bežným zápisom ani prevodom. Skutočnú daňovú povinnosť si určuješ samostatne.')+
  minor('taxPct','Zmeniť percento pre nové payouty')+head('Kde je rezerva')+card(parts||empty('Prvá rezerva vznikne pri payoute.','new:pay','Zapísať payout'))+head('História')+
  card(dateSort(D.tx.filter(t=>reserve(t))).map(t=>row('detail:'+t.id,t.k==='tax'?'out':'lock',txTitle(t),day(t.date,true)+' · '+acc(t.a),money(reserve(t),t.c),t.k==='tax'?'coral':'violet')).join('')||empty('Zatiaľ bez pohybov.')))
 }
+function currentRateDay(){
+ return quotes.some(c=>D.rates[c])?D.rateDay:''
+}
 function rates(){
- show('Meny a kurzy',info('1 EUR v jednotlivých menách. Kurzy sa stiahnu len po stlačení tlačidla. Orientačný prepočet v eurách sa potom zmení aj pri starších zápisoch. Pôvodné sumy ostanú rovnaké.')+
- primary('refresh','Aktualizovať kurzy')+minor('manualRates','Zadať kurzy ručne')+head(D.rateDay?day(D.rateDay,true):'Zatiaľ bez kurzov')+
- card('<div class="pad">'+(Object.entries(D.rates).map(([c,v])=>line(c,num(v,5))).join('')||info('Do načítania kurzov uvidíš sumy v pôvodných menách.'))+'</div>')+
- info('Online zdroj je Frankfurter, sadzby ECB. Požiadavka je pre všetkých rovnaká a neobsahuje tvoje zostatky ani pohyby.'))
+ const date=currentRateDay();
+ show('Meny a kurzy',info('Základná mena je EUR. Kurzy sa stiahnu iba po stlačení tlačidla. Prepočet sa zmení aj pri starších zápisoch. Pôvodné sumy ostanú rovnaké.')+
+ primary('refresh','Aktualizovať kurzy')+minor('manualRates','Zadať kurzy ručne')+head('Za 1 EUR')+
+ card('<div class="pad">'+quotes.map(c=>line(c,D.rates[c]?num(D.rates[c],5):'—')).join('')+'</div>')+
+ info(date?'Dátum kurzov · '+day(date,true):'Do načítania kurzov uvidíš sumy v pôvodných menách.')+
+ info('Orientačné kurzy poskytuje Frankfurter. Požiadavka neobsahuje tvoje zostatky ani pohyby.'))
 }
 async function refreshRates(b){
  let version=rev;
  b.disabled=true;b.textContent='Aktualizujem…';
  try{
- let response=await fetch('https://api.frankfurter.dev/v2/rates?base=EUR&providers=ECB',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
- if(!response.ok)throw Error();
- let data=await response.json(),map={},day='';
- for(let item of data)if(currencies.includes(item.quote)&&item.quote!=='EUR'&&item.base==='EUR'&&item.rate>0&&validDay(item.date)){map[item.quote]=item.rate;day=item.date}
- if(!map.USD||!map.GBP||currencies.some(c=>c!=='EUR'&&!map[c]))throw Error();
- if(rev===version&&b.isConnected)await commit('Kurzy aktualizované',d=>{d.rateDay=day;d.rates=map},{after:rates})
+  const response=await fetch(Core.rateURL,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw Error();
+  const result=Core.readRates(await response.json());
+  if(rev===version&&b.isConnected)await commit('Kurzy aktualizované',d=>Core.setRates(d,result.rates,result.date),{after:rates})
  }catch(e){if(b.isConnected)errorMsg(Error('Kurzy sa nepodarilo stiahnuť. Posledné kurzy ostali uložené. Môžeš ich zadať aj ručne.'))}
  finally{b.disabled=false;b.textContent='Aktualizovať kurzy'}
 }
 function manualRates(){
- show('Ručné kurzy',info('Koľko jednotiek každej meny dostaneš za 1 EUR? Nepoužité meny môžu zostať prázdne.')+dateField('day','Dátum kurzov',now)+currencies.slice(1).map(c=>field(c,c,D.rates[c]??'','inputmode="decimal"','—')).join(''),f=>commit('Kurzy uložené',d=>{
- let map={};for(let c of currencies.slice(1))if(f[c])map[c]=rawNum(f[c]);d.rates=map;d.rateDay=Object.keys(map).length?f.day:''
+ show('Ručné kurzy',info('Koľko jednotiek každej meny dostaneš za 1 EUR? Nepoužité meny môžu zostať prázdne.')+dateField('day','Dátum kurzov',now)+quotes.map(c=>field(c,c,D.rates[c]??'','inputmode="decimal"','—')).join(''),f=>commit('Kurzy uložené',d=>{
+  const map={};
+  for(const c of quotes)if(f[c])map[c]=rawNum(f[c]);
+  Core.setRates(d,map,f.day)
  }))
 }
-const VERSION='1.2.0';
+const VERSION='1.2.1';
 function settings(){
  show('Nastavenia',head('Vzhľad')+'<div class="chips themes">'+[['light','Svetlý'],['dark','Tmavý'],['system','Systém']].map(([key,v])=>btn('theme:'+key,v,D.theme===key?'sel':'')).join('')+'</div>'+
  card(row('hide',hidden?'hidden':'eye',hidden?'Zobraziť sumy':'Skryť sumy v prehľadoch')+row('taxPct','shield','Rezerva na dane',D.tax+' % pri novom payoute','', 'violet')+row('labels','tag','Zdroje a kategórie'))+
@@ -583,7 +603,7 @@ function exportCSV(){
 $('#upload').onchange=async e=>{
  let file=e.target.files[0];e.target.value='';if(!file)return;
  try{check(file.size<=32*1024*1024);let d=Backup.read(await file.text());
- confirmBox('Obnoviť zálohu?',esc(file.name)+' · Účty '+d.accounts.length+' · Pohyby '+d.tx.length+' · Dlhy '+d.debts.length+'. Obnova nahradí všetky aktuálne údaje. Predošlý stav zostane v histórii zmien.',()=>commit('Záloha obnovená',state=>Object.assign(state,d),{reset:true}),'Nahradiť údaje')
+ confirmBox('Obnoviť zálohu?',esc(file.name)+' · Účty '+d.accounts.length+' · Pohyby '+d.tx.length+' · Dlhy '+d.debts.length+'. Obnova nahradí všetky aktuálne údaje. Predošlý stav zostane v histórii zmien.',()=>commit('Záloha obnovená',state=>Object.assign(state,d),{reset:true,restore:true}),'Nahradiť údaje')
  }catch(e){errorMsg(Error('Neplatná alebo upravená záloha Finance. Údaje sa nezmenili.'))}
 };
 function removeItem(k,id){
@@ -693,7 +713,11 @@ case 'custom':{let [lo,hi]=bounds();return show('Vlastné obdobie',dateField('lo
  case 'accountTx':return txForm(j,null,'',i);
  case 'initial':return initial();
  case 'editAccount':return editAccount(i);
- case 'opening':{let used=$$('#openings select').map(x=>x.value);$('#openings').insertAdjacentHTML('beforeend',opening(currencies.find(c=>!used.includes(c))));return}
+ case 'opening':{
+  let used=$$('#openings select').map(x=>x.value),next=currencies.find(c=>!used.includes(c));
+  if(!next||used.length>=currencies.length)return toastMsg('Na účte môžeš mať každú zo šiestich mien iba raz.');
+  $('#openings').insertAdjacentHTML('beforeend',opening(next));return
+ }
  case 'tax':quickDate='';return taxScreen();
  case 'taxUse':return txForm('tax',null,'',i,j);
  case 'taxPct':return show('Rezerva na dane',field('tax','Podiel z nového payoutu (%)',D.tax,'inputmode="decimal" required')+info('Už odložené peniaze sa tým nezmenia.'),f=>commit('Percento uložené',d=>{d.tax=rawNum(f.tax)}));
@@ -703,7 +727,7 @@ case 'custom':{let [lo,hi]=bounds();return show('Vlastné obdobie',dateField('lo
  case 'settings':return settings();
  case 'theme':return commit('Vzhľad zmenený',d=>{d.theme=i});
  case 'history':return historyScreen();
- case 'restore':{let h=historyList[i];return confirmBox('Obnoviť predošlý stav?',esc(h.label)+' · '+new Date(h.date).toLocaleString('sk-SK'),()=>commit('Stav obnovený',d=>Object.assign(d,h.d),{reset:true}),'Obnoviť')}
+ case 'restore':{let h=historyList[i];return confirmBox('Obnoviť predošlý stav?',esc(h.label)+' · '+new Date(h.date).toLocaleString('sk-SK'),()=>commit('Stav obnovený',d=>Object.assign(d,h.d),{reset:true,restore:true}),'Obnoviť')}
  case 'undo':return undo();
  case 'backup':return backup();
  case 'export':return exportCSV();

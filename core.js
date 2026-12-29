@@ -1,6 +1,35 @@
 'use strict';
 const Core = (() => {
-const currencies=['EUR','USD','GBP','CZK','CHF','PLN','HUF','CAD','AUD','NZD','SGD','NOK','SEK','DKK','THB'];
+const currencies=Object.freeze(['EUR','USD','GBP','THB','CZK','AED']);
+const quotes=Object.freeze(currencies.slice(1));
+const rateURL='https://api.frankfurter.dev/v2/rates?base=EUR&quotes='+quotes.join(',');
+const activeCurrency=c=>currencies.includes(c);
+// Old devices and CSVs may still contain these codes. Never offer them as choices.
+const retired=new Set(['CHF','PLN','HUF','CAD','AUD','NZD','SGD','NOK','SEK','DKK']);
+const validRate=r=>Number.isFinite(r)&&r>0&&r<1e7;
+function readRates(rows){
+ check(Array.isArray(rows));
+ const rates={};
+ let date='';
+ for(const item of rows){
+  if(item?.base!=='EUR'||!quotes.includes(item.quote))continue;
+  check(validRate(item.rate)&&validDay(item.date)&&!Object.hasOwn(rates,item.quote));
+  rates[item.quote]=item.rate;
+  if(item.date>date)date=item.date
+ }
+ check(quotes.every(c=>Object.hasOwn(rates,c)));
+ return {rates,date}
+}
+function setRates(d,rates,date){
+ const codes=Object.keys(rates);
+ check(codes.every(c=>quotes.includes(c)&&validRate(rates[c])),'Zadaj kladný kurz pre každú vyplnenú menu.');
+ check(!codes.length||validDay(date),'Skontroluj dátum kurzov.');
+ // Clearing a manual entry removes only that active quote. Preserve old valuations.
+ for(const c of quotes){
+  if(Object.hasOwn(rates,c))d.rates[c]=rates[c];else delete d.rates[c]
+ }
+ d.rateDay=codes.length?date:''
+}
 const types={in:'Príjem',out:'Výdavok',sale:'Predaj',pay:'Payout',fee:'Challenge',refund:'Refundácia',move:'Prevod',tax:'Úhrada z rezervy',bill:'Platba',roll:'Presun do dlhu',add:'Navýšenie dlhu',repay:'Splátka'};
 const expenseCats=['Potraviny','Jedlo vonku','Doprava','Bývanie','Oblečenie','Elektronika','Zdravie','Darčeky','Predplatné','Podnikanie','Iné'];
 const uid=()=> 'x'+crypto.getRandomValues(new Uint32Array(3)).join('');
@@ -129,12 +158,21 @@ const pos=n=>Number.isSafeInteger(n)&&n>0&&n<=moneyLimit;
 const int=(n,max=36500)=>Number.isInteger(n)&&n>0&&n<=max;
 const pct=n=>Number.isFinite(n)&&n>=0&&n<=100&&Math.abs(n*100-Math.round(n*100))<1e-6;
 const str=v=>typeof v==='string'&&v.trim().length>0&&v.length<=500;
-const cur=c=>currencies.includes(c);
-function validate(d,now=today()){
+function validateStored(d,now=today()){return validate(d,now,d)}
+function validate(d,now=today(),previous=null){
+ // A normal edit may retain an archived currency only in its original field.
+ const restored=d===previous,prior={};
+ function before(key,id){
+  if(!previous)return;
+  prior[key]??=new Map(previous[key].map(o=>[o.id,o]));
+  return prior[key].get(id)
+ }
+ const cur=(item,key,field='c')=>activeCurrency(item[field])||
+  (retired.has(item[field])&&(restored||before(key,item.id)?.[field]===item[field]));
  check(d&&Object.getPrototypeOf(d)===Object.prototype&&Object.keys(d).sort().join()===Object.keys(fresh()).sort().join());
  check(d.version===1&&['light','dark','system'].includes(d.theme)&&pct(d.tax));
  check(!d.rateDay||validDay(d.rateDay));
- for(let [c,r] of Object.entries(d.rates))check(cur(c)&&c!=='EUR'&&Number.isFinite(r)&&r>0&&r<1e7);
+ for(let [c,r] of Object.entries(d.rates))check(validRate(r)&&(quotes.includes(c)||(retired.has(c)&&previous?.rates[c]===r)));
  for(let k of ['sources','cats'])check(Array.isArray(d[k])&&d[k].length>0&&d[k].every(str));
  let ids=new Set();
  for(let k of ['accounts','firms','props','debts','bills','tx']){
@@ -146,24 +184,24 @@ function validate(d,now=today()){
   }
  }
  check(d.accounts.length>0);
- for(let a of d.accounts)for(let [c,v] of Object.entries(a.open))check(cur(c)&&(pos(v)||v===0));
- for(let p of d.props)check(lookup(d.firms,p.firm)&&cur(p.c),'Vyber prop firmu a menu.');
+ for(let a of d.accounts)for(let [c,v] of Object.entries(a.open))check((activeCurrency(c)||retired.has(c)&&(restored||before('accounts',a.id)?.open[c]===v))&&(pos(v)||v===0));
+ for(let p of d.props)check(lookup(d.firms,p.firm)&&cur(p,'props'),'Vyber prop firmu a menu.');
  for(let b of d.bills){
-   check(['priv','biz'].includes(b.kind)&&cur(b.c)&&lookup(d.accounts,b.a)&&pos(b.n)&&validDay(b.start)&&(!b.stop||validDay(b.stop)));
+   check(['priv','biz'].includes(b.kind)&&cur(b,'bills')&&lookup(d.accounts,b.a)&&pos(b.n)&&validDay(b.start)&&(!b.stop||validDay(b.stop)));
    check(['month','days','once'].includes(b.mode));
    if(b.mode==='month')check(b.start===month(b.start)&&int(b.from,31)&&int(b.until,31)&&b.until>=b.from,'Dni platby musia byť v poradí od 1 do 31.');
    else check(int(b.span)&&int(b.every)&&b.span<=b.every,'Okno platby nemôže byť dlhšie než interval.');
  }
  for(let b of d.debts){
-   check(cur(b.c)&&validDay(b.start)&&b.start<=now&&(pos(b.n)||b.n===0)&&str(b.person)&&['owe','owed'].includes(b.side)&&Array.isArray(b.rules));
+   check(cur(b,'debts')&&validDay(b.start)&&b.start<=now&&(pos(b.n)||b.n===0)&&str(b.person)&&['owe','owed'].includes(b.side)&&Array.isArray(b.rules));
    for(let r of b.rules)check(validDay(r.first)&&r.first>=b.start&&pos(r.n)&&int(r.every)&&(!r.stop||validDay(r.stop)),'Skontroluj začiatok a interval navyšovania.');
  }
  let used=new Set(),moved=new Map();
  for(let t of d.tx){
    if(t.prop!=null)check(lookup(d.props,t.prop));
-   if(t.to!=null)check(cur(t.to));
+   if(t.to!=null)check(cur(t,'tx','to'));
    if(t.occ!=null)check(typeof t.occ==='string');
-   check(typeof t.k==='string'&&Object.hasOwn(types,t.k)&&cur(t.c)&&validDay(t.date)&&t.date<=now,'Pohyb musí mať platnú menu a dátum najneskôr dnes.');
+   check(typeof t.k==='string'&&Object.hasOwn(types,t.k)&&cur(t,'tx')&&validDay(t.date)&&t.date<=now,'Pohyb musí mať platnú menu a dátum najneskôr dnes.');
    check(t.k==='sale'?Number.isSafeInteger(t.n)&&Math.abs(t.n)<=moneyLimit:pos(t.n));
    check(!t.a?['roll','add'].includes(t.k):!!lookup(d.accounts,t.a),'Vyber účet.');
    check(t.kind==='biz'||t.kind==='priv');
@@ -184,7 +222,7 @@ function validate(d,now=today()){
     check(n<=p.n-reserve(p),'Z payoutu už bola časť prevedená. Prevod presahuje zostávajúcu voľnú časť.');
     moved.set(p.id,n);
    }
-   if(t.k==='move')check(lookup(d.accounts,t.b)&&cur(t.to)&&pos(t.got)&&(t.c!==t.to||t.a!==t.b&&t.got===t.n),'Pri rovnakej mene vyber dva rôzne účty a rovnakú sumu.');
+   if(t.k==='move')check(lookup(d.accounts,t.b)&&cur(t,'tx','to')&&pos(t.got)&&(t.c!==t.to||t.a!==t.b&&t.got===t.n),'Pri rovnakej mene vyber dva rôzne účty a rovnakú sumu.');
    if(['bill','roll'].includes(t.k)){
     let [id,day]=String(t.occ).split('_'),b=lookup(d.bills,id);
     check(b&&validDay(day)&&schedule(b,day,day)[0]?.id===t.occ&&!used.has(t.occ)&&t.c===b.c&&t.n===b.n,'Platba už je vybavená alebo sa zmenil jej termín.');
@@ -198,6 +236,6 @@ function validate(d,now=today()){
  for(let b of d.debts)debtState(d,b,now,true);
  return d;
 }
-return {has,invoiceLabels,invoiceState,setInvoices,payoutLeft,currencies,types,uid,copy,fresh,pad,iso,today,plus,days,month,shift,end,dayOf,week,validDay,lookup,cents,check,flow,lump,pack,combine,eur,reserve,sorted,ledger,schedule,occurrences,countGrowth,growth,debtState,debtMap,worth,report,validate};
+return {has,invoiceLabels,invoiceState,setInvoices,payoutLeft,currencies,quotes,activeCurrency,rateURL,readRates,setRates,types,uid,copy,fresh,pad,iso,today,plus,days,month,shift,end,dayOf,week,validDay,lookup,cents,check,flow,lump,pack,combine,eur,reserve,sorted,ledger,schedule,occurrences,countGrowth,growth,debtState,debtMap,worth,report,validate,validateStored};
 })();
 if(typeof module!=='undefined')module.exports=Core;
