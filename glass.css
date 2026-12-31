@@ -61,47 +61,70 @@ header .month::before,header .round::before,.periodKey::before,.flat::before,.do
 [data-mode=dark] .stamp{box-shadow:inset 0 1px #ffffff0b}
 [data-mode=dark] .card .row+.row::before{background:#ffffff12}
 
-/* Tall type keeps the full cents and currency legible. JS only shrinks long values. */
-.earnings,.shadePreview{
- position:relative;isolation:isolate;border-radius:28px;background:var(--shade);color:#fff;
- box-shadow:inset 0 0 0 1px #ffffff12,inset 0 1px 4px #fff1,0 6px 16px #100f1f0c;
- padding:13px 19px 16px
+/* A dark reading area and a luminous edge for each of the six palettes. */
+[data-shade=rose]{--glow:#ff799f;--depth:#35182f;--halo:#f6a4c5}
+[data-shade=glacier]{--glow:#7ea4ff;--depth:#122148;--halo:#bbdeff}
+[data-shade=sage]{--glow:#57c7a2;--depth:#0f302a;--halo:#95f5c5}
+[data-shade=iris]{--glow:#b484ff;--depth:#291a49;--halo:#dfc4ff}
+[data-shade=amber]{--glow:#ffa058;--depth:#41261b;--halo:#ffda8b}
+[data-shade=lagoon]{--glow:#41c9ee;--depth:#0f2c42;--halo:#87eef2}
+.earnings,.shadePreview,.shadeOptions [data-shade],.swatchIcon[data-shade]{
+ background:var(--shade);
+ background:
+  radial-gradient(ellipse 75% 95% at 108% 0%,color-mix(in srgb,var(--halo) 58%,transparent),transparent 66%),
+  radial-gradient(ellipse 95% 150% at 102% 36%,color-mix(in srgb,var(--glow) 58%,transparent),transparent 68%),
+  radial-gradient(ellipse 120% 115% at 10% 112%,var(--depth),transparent 87%),
+  linear-gradient(140deg,color-mix(in srgb,var(--depth) 83%,var(--tint)),var(--depth) 72%);
 }
-.earnings::before,.shadePreview::before,.receipt::before{--shine:linear-gradient(145deg,#ffffff52,#ffffff07 27%,transparent 56%,#fff1 83%,#ffffff42)}
-.earnHeader,.earnHeader>span,.shadePreview>span{display:flex;align-items:center;gap:7px}
-.earnHeader{margin-right:-6px}
-.earnHeader>span,.shadePreview>span{flex:1;font-size:.925rem;font-weight:590;letter-spacing:-.02em;color:#ffffffef}
+.earnings,.shadePreview{
+ position:relative;isolation:isolate;border-radius:28px;color:white;
+ box-shadow:inset 0 0 0 1px #ffffff18,inset 0 1px 5px #fff1,0 6px 16px #100f1f0b;
+ padding:12px 12px 11px
+}
+.earnings::before,.shadePreview::before,.receipt::before{--shine:linear-gradient(145deg,#ffffff6b,#ffffff0d 28%,transparent 53%,#fff1 83%,#ffffff57)}
+.earnHeader,.earnHeader>span,.shadePreview>span{display:flex;align-items:center;gap:8px}
+.earnHeader{margin:0 2px 0 7px}
+.earnHeader>span,.shadePreview>span{flex:1;font-size:.97rem;font-weight:625;letter-spacing:-.02em;color:white}
 .earnHeader>span svg,.shadePreview>span svg{stroke-width:2.55;color:var(--tint)}
-.crystal,.fxAdd{background:linear-gradient(155deg,#ffffff20,#ffffff0a 70%,#ffffff15);border-radius:50%;width:36px;height:36px;color:#fffcfdf7;flex:none;box-shadow:inset 0 0 0 1px #ffffff16,inset 0 1px 5px #ffffff10,0 3px 6px #10101b09}
-.crystal::after{content:'';position:absolute;inset:-4px -3px}
-.crystal svg{width:18px;height:18px;stroke-width:2.05}
-.earnSum{width:100%;display:block;text-align:left;margin:6px 0 16px}
-.incomeValue{display:block;width:100%;font-size:clamp(3.4rem,17.4vw,5.25rem);line-height:1.13;
+.crystal,.fxAdd{background:linear-gradient(155deg,#ffffff20,#ffffff0a 70%,#ffffff15);border-radius:50%;width:36px;height:36px;color:white;flex:none;box-shadow:inset 0 0 0 1px #ffffff1f,inset 0 1px 5px #ffffff10,0 3px 6px #10101b09}
+.crystal{background:linear-gradient(155deg,#27112233,#190c2147);--shine:linear-gradient(145deg,#ffffff9c,#ffffff2b 30%,transparent 56%,#ffffff40 76%,#ffffff77)}
+.crystal::after{content:'';position:absolute;inset:-4px}
+.crystal svg{width:19px;height:19px;stroke-width:2.05}
+.earnSum{width:100%;display:block;text-align:left;padding:5px 8px 11px}
+.incomeValue{display:block;width:100%;font-size:clamp(3.7rem,18.75vw,5.45rem);line-height:1.13;
  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,"Helvetica Neue",Arial,sans-serif;
  font-weight:900;letter-spacing:-.035em;font-variant-numeric:lining-nums;color:#fff;
  transform:scaleY(1.13);transform-origin:left center;-webkit-text-stroke:.016em currentColor;
  padding-right:.07em;margin-left:-.012em}
-.incomeValue span,.incomeValue em,.incomeValue small{font-size:.62em;font-weight:830;letter-spacing:-.025em;font-style:normal}
-.incomeValue em{font-size:.55em;letter-spacing:-.02em;color:var(--tint)}
-.incomeValue small{display:inline;color:var(--tint);font-size:.5em;vertical-align:.28em;margin-right:.22em}
+.incomeValue span,.incomeValue em,.incomeValue small{font-size:.64em;font-weight:830;letter-spacing:-.025em;font-style:normal}
+.incomeValue em{font-size:.57em;letter-spacing:-.024em;color:#ffffffef}
+.incomeValue small{display:inline;color:var(--tint);font-size:.45em;vertical-align:.32em;margin-right:.19em}
 .nativeTotals{display:grid;grid-template-columns:1fr;gap:6px;padding:4px 0}
 .nativeTotals.many{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
 .nativeTotals .incomeValue{font-size:clamp(1.45rem,9vw,2.7rem);line-height:1.24;min-width:0}
 .nativeTotals.many .incomeValue{font-size:1.47rem}
-.earnCaption{display:flex;gap:4px;align-items:center;font-size:.865rem;font-weight:510;margin-top:8px;letter-spacing:-.012em;color:#ffffffcd;overflow-wrap:anywhere}
-.earnCaption svg{opacity:.68}
-.earnFoot{display:grid;grid-template-columns:50% 50%;position:relative;padding-top:13px;border-top:1px solid #ffffff24}
-.earnFoot button{text-align:left;display:block;min-height:43px;padding-right:10px}
-.earnFoot button+button{padding:0 0 0 16px;border-left:1px solid #ffffff29}
-.earnFoot span{display:block;font-size:.82rem;letter-spacing:-.006em;color:#ffffffc4;font-weight:510}
-.earnFoot b{display:flex;gap:6px;align-items:center;margin-top:2px;letter-spacing:-.03em;font-size:1.105rem;min-height:24px;line-height:1.25;font-weight:680}
-.earnFoot .paid b{color:#a1f4d0}
-.earnFoot .late b{color:#ffb5af}
-.earnFoot .soon b{color:#ffcf94}
-.earnFoot .late svg,.earnFoot .soon svg{filter:drop-shadow(0 1px 5px #ff916b88)}
-.earnFoot :is(.late,.soon) circle:first-child{opacity:.55}
-.earnings+.section{margin-top:12px;margin-bottom:8px}
-.earnings+.section .link{gap:2px}
+.earnCaption,.earnCaption>span{display:flex;align-items:center}
+.earnCaption{justify-content:space-between;gap:5px;font-size:.865rem;font-weight:560;letter-spacing:-.008em;line-height:1.35;color:#ffffffed;margin-top:6px;min-height:26px}
+.earnCaption>span{gap:4px;overflow-wrap:anywhere;min-width:0}
+.earnCaption>span>svg{opacity:.82}
+.earnCaption .delta{background:#ffffff1a;border:1px solid #ffffff0f;color:white;font-size:.795rem;font-weight:665;padding:3px 8px;border-radius:14px;white-space:nowrap;margin-right:2px}
+.earnTrend{height:27px;width:auto;flex:0 1 auto;min-width:45px;color:#ffffffde;filter:drop-shadow(0 1px 3px #20102128)}
+.earnFoot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.earnFoot button{display:block;position:relative;text-align:left;min-height:67px;padding:10px 12px;border-radius:18px;
+ background:linear-gradient(127deg,#ffffff10,transparent 58%),#120f2091;
+ box-shadow:inset 0 0 0 1px #ffffff17,inset 0 1px 0 #ffffff0e}
+.earnFoot button>span{display:flex;align-items:center;gap:6px;color:#fffefef2;font-size:.805rem;font-weight:565;line-height:1.22;letter-spacing:-.014em}
+.earnFoot b{display:block;font-size:1.23rem;letter-spacing:-.028em;font-weight:755;margin-top:5px;line-height:1.19}
+.earnFoot svg{color:var(--tint)}
+.earnFoot em{font-weight:690;font-size:.72rem;font-style:normal;line-height:1.15;background:#ffffff20;border-radius:10px;padding:2px 6px}
+.earnFoot .late{--tint:#ffb6bb}
+.earnFoot .soon,.earnFoot .rolled{--tint:#ffcf95}
+.earnFoot .late em,.earnFoot .soon em{background:var(--tint);color:#341a20}
+.earnFoot .paid{--tint:#9ef5cc}
+.earnFoot .paid b{color:var(--tint)}
+.earnFoot .rolled b{color:var(--tint)}
+.earnFoot .late svg,.earnFoot .soon svg{stroke-width:2.4}
+.earnFoot :is(.noPlan,.paid,.rolled) b{font-size:1.06rem;line-height:1.38}
 /* Accounts and the palette editor */
 .accounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .acctTile{--toneAcct:var(--accent);--fillAcct:var(--soft);display:block;text-align:left;border-radius:20px;min-height:80px;
@@ -248,11 +271,13 @@ dialog[open]{animation:rise .315s var(--curve)}
  header .month{padding:0 9px;gap:5px}
  header h1{gap:6px;font-size:1.48rem}
  header h1 img{width:27px;height:27px}
- .earnings{padding-inline:15px}
- .earnHeader>span{font-size:.85rem;gap:5px}
- .earnFoot button+button{padding-left:12px}
- .earnFoot b{font-size:1rem}
- .earnFoot span{font-size:.79rem}
+ .earnings{padding:10px}
+ .earnHeader>span{font-size:.89rem;gap:5px}
+ .earnFoot button{padding-inline:10px;min-height:62px}
+ .earnFoot b{font-size:1.12rem}
+ .earnFoot button>span{font-size:.765rem;gap:5px}
+ .earnSum{padding-inline:7px}
+ .earnTrend{max-width:65px}
  .accounts{gap:8px}
  .acctTile{padding:11px;min-height:78px;border-radius:18px}
  .acctHead{gap:5px;font-size:.785rem}
@@ -266,9 +291,14 @@ dialog[open]{animation:rise .315s var(--curve)}
  header .month{font-size:.75rem;padding-inline:8px}
  header .round{width:37px;height:37px}
  .dockTab{font-size:.6rem;letter-spacing:-.025em}
- .earnHeader{gap:5px}
+ .earnHeader{gap:8px;margin-left:4px}
  .earnHeader>span{font-size:.8rem}
  .earnCaption{font-size:.78rem}
+ .earnCaption .delta{padding:3px 5px;font-size:.74rem}
+ .earnFoot button{padding-inline:8px}
+ .earnFoot button>span{font-size:.72rem;gap:4px}
+ .earnFoot svg{width:14px}
+ .earnTrend{max-width:55px}
  .acctHead{font-size:.75rem}
  .shadeOptions span{padding:12px}
 }
@@ -282,4 +312,93 @@ dialog[open]{animation:rise .315s var(--curve)}
 @media(prefers-reduced-motion:reduce){
  button:active,.fab:active{transform:none}
  *::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* Weekly agenda. The weekdays and their numbers share a single tap target. */
+.weekArrow{position:relative;isolation:isolate;color:var(--ink)}
+.weekArrow::before{content:'';position:absolute;inset:5px;border-radius:50%;background:var(--surface);box-shadow:var(--edge);z-index:-1}
+.weekArrow svg{width:18px}
+.cal .dateRange svg{stroke-width:2.55}
+.cal .weekBar .weekToday::before{inset:5px 0;box-shadow:inset 0 1px 0 #ffffff0f}
+.cal:not(.expanded) .grid7{gap:3px;margin:0 0 4px;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal:not(.expanded) .grid7 button{border-radius:18px;gap:4px;padding:8px 0 6px;min-height:66px}
+.cal .grid7 span.weekday{display:block;color:var(--muted);height:auto;font-weight:555;font-size:.81rem;letter-spacing:-.01em;line-height:1.15}
+.cal .grid7 .sel span.weekday,.cal .grid7 .current span.weekday{color:inherit}
+.cal .grid7 button>b{font-size:1.15rem;font-weight:680;line-height:1.17}
+.cal .grid7 .sel{box-shadow:inset 0 1px 1px #ffffff57,0 2px 6px #1136801a}
+.cal .grid7 .marks{align-items:center;min-height:6px;gap:3px}
+.cal .grid7 .due{width:7px;height:7px}
+.cal .grid7 :not(.sel)>.marks .due.late{background:#ff6677}
+.cal .grid7 .due.soon{background:#ffad52}
+.cal+.section .link{gap:2px}
+.cal+.section{margin-bottom:8px}
+.dueHeading{gap:9px}
+.dueHeading h2,.dueHeading .link{flex:none}
+.dueHeading .link{margin-left:auto}
+.weekTotal{min-width:0;display:block;padding:4px 9px;border-radius:20px;font-size:.865rem;font-weight:675;line-height:1.26;letter-spacing:-.02em;color:var(--tone);background:var(--card);border:1px solid var(--line);overflow-wrap:anywhere}
+.dueList{display:grid;gap:9px}
+.dueTile{
+ --accentDue:var(--accent);--dateBg:var(--soft);--rowBg:var(--card);--lineDue:var(--line);
+ display:flex;align-items:center;padding-right:10px;min-width:0;gap:3px;box-shadow:inset 0 1px #ffffff06;
+ background:var(--rowBg);border:1px solid var(--lineDue);border-radius:21px
+}
+.dueTile.soon{--rowBg:linear-gradient(112deg,#fff1dc,#ffe5c5);--dateBg:#fff8ef;--accentDue:#9d4703;--lineDue:#ffd198}
+.dueTile.late{--rowBg:linear-gradient(112deg,#ffeded,#ffe0e4);--dateBg:#fff8fa;--accentDue:#b62d3e;--lineDue:#ffbbbe}
+[data-mode=dark] .dueTile.soon{--rowBg:linear-gradient(112deg,#45372c,#3d322c 65%,#513827);--dateBg:#fba34426;--accentDue:#ffbd75;--lineDue:#ffc28342}
+[data-mode=dark] .dueTile.late{--rowBg:linear-gradient(112deg,#422d34,#392a31 70%,#452930);--dateBg:#ff859524;--accentDue:#ff9ea9;--lineDue:#ff8c9a49}
+.dueInfo{display:grid;flex:1;grid-template-columns:44px minmax(0,1fr) auto;gap:11px;align-items:center;text-align:left;padding:13px 9px 13px 13px}
+.dueInfo:active{transform:scale(.977)}
+.dateTile{display:flex;flex-direction:column;justify-content:center;align-items:center;background:var(--dateBg);border-radius:14px;color:var(--accentDue);height:46px;gap:2px}
+.dateTile small{font-weight:725;font-size:.635rem;line-height:1.1;letter-spacing:.065em;text-transform:uppercase;color:inherit}
+.dateTile b{font-weight:755;font-size:1.195rem;line-height:1.1;letter-spacing:-.035em}
+.dueName{min-width:0;overflow-wrap:anywhere}
+.dueName b{display:block;letter-spacing:-.02em;line-height:1.25;font-size:1.015rem;font-weight:675}
+.dueName small{color:var(--accentDue);display:flex;align-items:center;font-size:.82rem;gap:4px;font-weight:570;margin-top:3px;line-height:1.27}
+.dueName small svg{stroke-width:2.3}
+.dueInfo strong{font-size:1.115rem;font-weight:735;letter-spacing:-.03em;max-width:31vw;overflow-wrap:anywhere;text-align:right}
+.dueCheck{border-radius:50%;width:40px;height:40px;position:relative;color:var(--accentDue);background:var(--dateBg);border:1px solid var(--lineDue);box-shadow:inset 0 1px 2px #ffffff18;flex:none}
+.dueCheck:before{content:'';position:absolute;inset:-3px}
+.compactRows{gap:6px}
+.compactRows .dueTile{border-radius:18px}
+.compactRows .dueInfo{padding-block:8px;grid-template-columns:40px minmax(0,1fr) auto}
+.compactRows .dateTile{height:39px;border-radius:12px}
+.compactRows .dateTile b{font-size:1.08rem}
+.compactRows .dateTile small{font-size:.59rem}
+.compactRows .dueName small{margin-top:2px}
+.page:has(.compactRows) .weekBar{margin:8px 0 5px}
+.page:has(.compactRows) .cal+.section{margin:5px 2px 6px}
+.page:has(.compactRows) .cal:not(.expanded) .grid7 button{min-height:62px;padding:6px 0 4px}
+.dueCheck svg{width:21px;height:21px;stroke-width:2.6}
+.dueList+.weekReminder,.weekReminder+.weekReminder{margin-top:9px}
+.weekReminder{border:1px solid var(--line);border-radius:18px;font-size:.88rem}
+.weekReminder small{opacity:.94}
+[data-mode=dark] .weekReminder{background:#302e2e}
+[data-mode=dark] .weekReminder.late{background:#332a31}
+@media(max-width:375px){
+ .cal .grid7 button>b{font-size:1.07rem}
+ .cal .grid7 span.weekday{font-size:.77rem}
+ .cal+.section h2{font-size:1.11rem}
+ .dueHeading{gap:6px}
+ .weekTotal{padding:4px 7px;font-size:.81rem}
+ .cal+.section .link{font-size:.855rem}
+ .dueInfo{grid-template-columns:40px minmax(0,1fr) auto;gap:8px;padding:12px 6px 12px 10px}
+ .dueTile{padding-right:8px;border-radius:18px}
+ .dueName b{font-size:.94rem}
+ .dueName small{font-size:.755rem}
+ .dueInfo strong{font-size:.99rem}
+ .dateTile{height:43px;border-radius:12px}
+ .weekArrow:before{inset:6px 3px}
+}
+@media(max-width:338px){
+ .weekTotal{padding:3px 6px;font-size:.75rem}
+ .dueCheck{height:37px;width:37px}
+ .dueCheck:before{inset:-4px}
+ .cal+.section h2{font-size:1.02rem}
+ .cal+.section .link{font-size:.8rem}
+ .cal .weekBar{gap:1px}
+ .weekBar .dateRange{font-size:.84rem;gap:3px}
+ .weekBar .weekToday{margin-left:3px}
+}
+@media(prefers-reduced-transparency:reduce){
+ .crystal,.earnFoot button{background:var(--depth)}
 }

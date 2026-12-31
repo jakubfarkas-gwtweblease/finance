@@ -44,7 +44,6 @@ header h1{flex:1}
 .link,.calLink,.plainTitle{font-weight:620;font-size:.9rem;letter-spacing:-.015em;min-height:34px;color:var(--accent)}
 .plainTitle{font-size:1.03rem;color:var(--ink)}
 .calLink{color:var(--muted);font-weight:500;gap:8px}
-.cal .section{margin-top:13px}
 .grid7{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 0 14px}
 .grid7>span{text-align:center;font-size:.855rem;color:var(--muted);padding:3px 0}
 .grid7 button{display:flex;flex-direction:column;width:100%;border-radius:15px;min-height:46px;gap:4px;padding-top:5px;position:relative}
@@ -159,37 +158,22 @@ h3{overflow-wrap:anywhere}
 .card{border-radius:22px}
 .section{margin:18px 2px 9px}
 .section>.link{min-height:37px}
-.focusCard,.oneAction,.funds,.planTop{width:100%;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;background:var(--card)}
+.oneAction,.funds,.planTop{width:100%;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;background:var(--card)}
 .oneAction{padding:16px;justify-content:start;gap:12px;text-align:left}
 .oneAction>span:nth-child(2){flex:1}
 .oneAction small{margin-top:3px}
 .oneAction>svg{color:var(--accent)}
-.focusRow{display:flex;align-items:end;justify-content:space-between;gap:9px;padding:16px}
-.focusTitle{text-align:left;align-items:start;gap:0;flex-direction:column;flex:1;overflow-wrap:anywhere}
-.focusTitle b{font-size:1rem;margin-top:8px;font-weight:610;max-width:100%}
-.focusTitle strong{font-size:1.48rem;font-weight:710;line-height:1.25;letter-spacing:-.043em;margin-top:1px;max-width:100%}
-.when{display:flex;align-items:center;gap:5px;font-weight:635;font-size:.885rem;letter-spacing:-.01em;color:var(--muted)}
-.payTap{font-weight:640;letter-spacing:-.018em;font-size:.91rem;min-height:43px;flex-shrink:0;border-radius:15px;padding:0 13px;color:var(--accent);background:var(--soft)}
-.payTap svg{stroke-width:2.6}
-.focusCard.soon{border-color:#f8cc9c;box-shadow:0 4px 16px #f5923320}
-.focusCard.soon .focusRow{background:linear-gradient(112deg,#fff1db,#ffdfb4);color:#502708}
-.focusCard.soon .when{color:#993d00}
-.focusCard.soon .payTap{color:#843500;background:#fff9edee;border:1px solid #fff9e9;box-shadow:0 3px 12px #a24f1825;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .billRow.soon{background:var(--sun-soft)}
 .billRow.soon .name small{color:var(--sun-ink)}
 .billRow.soon .stamp,.billRow.soon .tick{background:#ff932427;color:var(--sun-ink)}
 .billRow.paid .stamp{color:var(--good);background:var(--greenBg)}
 .billRow.rolled .stamp{color:var(--amber);background:var(--amberBg)}
-.focusCard.late .focusRow,.billRow.late{background:var(--redBg)}
-.focusCard.late .when,.billRow.late .name small{color:var(--red)}
-.focusCard.late{border-color:#e66a745e}
-.focusCard.late .payTap,.billRow.late .tick{background:#b12f42;color:white}
+.billRow.late{background:var(--redBg)}
+.billRow.late .name small{color:var(--red)}
+.billRow.late .tick{background:#b12f42;color:white}
 .billRow.late .stamp{color:var(--red);background:#ef7d8822}
 .billRow .name small{font-weight:550;font-size:.88rem}
 .billRow .tick{width:40px;height:40px}
-:root[data-mode=dark] .focusCard.soon{border-color:#965528;box-shadow:0 6px 18px #3d231822}
-:root[data-mode=dark] .focusCard.soon .focusRow{background:linear-gradient(115deg,#42332a,#593c2d 66%,#744627);color:#fff4df}
-:root[data-mode=dark] .focusCard.soon .when{color:#ffca91}
 .funds{display:grid;grid-template-columns:1fr 1fr;padding:16px 0}
 .funds button,.polarFoot button{display:flex;align-items:stretch;flex-direction:column;gap:8px;padding:0 16px;text-align:left}
 .funds button+button,.polarFoot button+button{border-left:1px solid var(--line)}
@@ -281,8 +265,8 @@ main[data-tab=stats] header{margin-bottom:0}
 .bar em{position:absolute;inset-block:0;width:1px;background:var(--ink)}
 .splitBar{background:#13b492;border-radius:9px;overflow:hidden;height:12px;margin:10px 0}
 .splitBar span{display:block;height:100%;background:#9370f4}
-@media(min-width:650px){.nightSky{padding:24px}.nightSky .big{font-size:2.4rem}.focusRow{padding:19px 20px}.focusCard.soon .focusRow{background-position:center 55%}}
-@media(max-width:375px){.focusRow{padding:14px}.payTap{font-size:.87rem;padding:0 10px}.funds button,.polarFoot button{padding:0 11px}.ringArea{gap:12px}.viz{padding-inline:12px}.reportTiles button{font-size:.875rem;padding:10px;gap:6px}.nightSky .big{font-size:1.88rem}.funds span,.polarFoot span{font-size:.84rem}}
+@media(min-width:650px){.nightSky{padding:24px}.nightSky .big{font-size:2.4rem}}
+@media(max-width:375px){.funds button,.polarFoot button{padding:0 11px}.ringArea{gap:12px}.viz{padding-inline:12px}.reportTiles button{font-size:.875rem;padding:10px;gap:6px}.nightSky .big{font-size:1.88rem}.funds span,.polarFoot span{font-size:.84rem}}
 @media(prefers-reduced-motion:reduce){.ring svg,.plot .column{animation:none}}
 
 
@@ -346,17 +330,17 @@ main[data-tab=stats] header{margin-bottom:0}
 
 /* Week strip and the payments due on its seven days */
 .cal{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;overflow:hidden}
-.weekBar{margin:14px 0 6px;display:grid;grid-template-columns:44px minmax(0,1fr) 44px auto;align-items:center;gap:3px}
+.weekBar{margin:10px 0 7px;display:grid;grid-template-columns:44px minmax(0,1fr) 44px auto;align-items:center;gap:3px}
 .weekBar button{min-height:44px;font-weight:670;letter-spacing:-.032em}
 .weekArrow{color:var(--accent);border-radius:50%}
 .weekArrow:active,.dateRange:active{background:var(--soft)}
 .weekBar .weekToday{font-size:.91rem;position:relative;padding-inline:15px;margin-left:7px;color:var(--accent);isolation:isolate}
 .weekToday:before{content:'';position:absolute;inset:4px 0;background:var(--soft);border-radius:20px;z-index:-1}
-.weekBar .dateRange{font-size:1.07rem;gap:7px;border-radius:15px}
+.weekBar .dateRange{font-size:1.05rem;gap:7px;border-radius:15px}
 .dateRange svg{color:var(--muted)}
 .cal .grid7{margin-bottom:4px}
-.cal+.section{margin-top:12px}
-.focusCard+.card,.weekDone[open] .card{margin-top:10px}
+.cal+.section{margin-top:10px}
+.dueList+.card,.weekDone[open] .card{margin-top:10px}
 .weekDone summary{padding:13px 5px 5px;font-size:.91rem}
 .weekDone summary span{flex:1}
 .weekDone .oneAction.allPaid{padding:15px;margin:0}

@@ -15,7 +15,9 @@ Slovenský zápisník príjmov, výdavkov, predajov, payoutov, platieb a dlhov. 
 
 Veľká suma hore je príjem za vybraný mesiac. Ťuknutím na sumu otvoríš rozpis. Pri chýbajúcom kurze uvidíš sumy v pôvodných menách a odkaz na kurzy. Dlaždice účtov ukazujú dnešné zostatky vrátane rezervy aj pri prezeraní staršieho mesiaca. Zámok označuje účet s daňovou rezervou. Po ťuknutí na účet uvidíš jeho meny, voľné peniaze a rezervu zvlášť.
 
-Pri prvom spustení tejto verzie sa použije tmavý režim a gradient **Rose**. Paletou na karte alebo cez **Nastavenia → Farba karty** vyskúšaj ďalšie farby. Tlačidlom **Použiť farbu** zmeníš aj kartu v štatistikách. V nastaveniach zostáva voľba svetlého, tmavého a systémového režimu. Animácie rešpektujú obmedzenie pohybu v zariadení.
+Malý graf ukazuje, ako sa počas mesiaca menil súčet prijatých príjmov. Zobrazí sa pri príjmoch aspoň v dvoch rôznych dňoch, ak máš potrebné kurzy a zobrazené sumy. Ťuknutím na **Na úhradu** otvoríš všetky platby. Suma zahŕňa otvorené platby zo zvoleného mesačného prehľadu aj staršie neuhradené položky. Na konci aktuálneho mesiaca zahŕňa tiež blízke termíny do siedmich dní z ďalšieho mesiaca. Vedľa nájdeš zostávajúci dlh.
+
+Predvolený je tmavý režim a gradient **Rose**. Paletou na karte alebo cez **Nastavenia → Farba karty** vyskúšaj ďalšie farby. Tlačidlom **Použiť farbu** zmeníš aj kartu v štatistikách. V nastaveniach zostáva voľba svetlého, tmavého a systémového režimu. Animácie rešpektujú obmedzenie pohybu v zariadení.
 
 ## FX payout
 
@@ -31,7 +33,9 @@ V **Pohyby → Faktúry** vyhľadaj platiteľa, označ príjmy a zvoľ **Označi
 
 ## Týždenné platby
 
-Posuň kalendár prstom doľava alebo doprava. Platba patrí do týždňa, na ktorý pripadá posledný deň splatnosti. Ťuknutím na dátum otvoríš detail dňa. Tlačidlom **Dnes** sa vrátiš na aktuálny týždeň s dnešným dátumom.
+Hneď pod hornou kartou je kalendár. Posuň ho prstom doľava alebo doprava. Ťuknutím na dátum otvoríš detail dňa. Tlačidlom **Dnes** sa vrátiš na aktuálny týždeň s dnešným dátumom.
+
+Suma pri nadpise **Platby v týždni** počíta len neuhradené platby s posledným dňom splatnosti v zobrazenom týždni. Červená označuje omeškanie, oranžová termíny od dneška do siedmich dní vrátane. Ťukni na názov pre detail alebo na fajku pre zápis úhrady. Po potvrdení sa suma aktualizuje. Tlačidlom **Vrátiť** môžeš zápis vziať späť. Ak platbu presunieš do dlhu, peniaze sa z účtu odpočítajú až pri splatení.
 
 ## Zálohy
 

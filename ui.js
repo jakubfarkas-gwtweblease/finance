@@ -166,21 +166,31 @@ function calendar(){
  let first=expanded?week(month(dt)):week(dt),last=expanded?plus(week(end(dt)),6):plus(first,6);
  let meta={};for(let t of D.tx){if(t.date<first||t.date>last)continue;let m=meta[t.date]??={};let [i,e]=flow(t);if(i>0||e<0)m.i=true;if(e>0||i<0)m.e=true}
  for(let o of dueDates(D,first,last))if(!o.tx)(meta[o.due]??={}).b=dueState(o,now);
- let html='';for(let d=first;d<=last;d=plus(d,1)){
-  let m=meta[d]||{};
-  html+=btn('day:'+d,`<b>${+d.slice(8)}</b><span>${m.i?'<i></i>':''}${m.e?'<i class="exp"></i>':''}${m.b?'<i class="due '+m.b+'"></i>':''}</span>`,(d===dt?'sel ':'')+(expanded&&month(d)!==month(dt)?'dim ':'')+(d===now?'current':''),day(d,true))
+ let html='';
+ for(let d=first;d<=last;d=plus(d,1)){
+  const m=meta[d]||{};
+  const weekdays=expanded?'':'<span class="weekday">'+dows[days(first,d)]+'</span>';
+  const marks=(m.i?'<i></i>':'')+(m.e?'<i class="exp"></i>':'')+(m.b?'<i class="due '+m.b+'"></i>':'');
+  const label=day(d,true)+(d===now?', dnes':'')+(m.b?', nezaplatená platba':'');
+  html+=btn('day:'+d,weekdays+'<b>'+Number(d.slice(8))+'</b><span class="marks">'+marks+'</span>',(d===dt?'sel ':'')+(expanded&&month(d)!==month(dt)?'dim ':'')+(d===now?'current':''),label)
  }
- const label=expanded?mn(dt):day(first)+' – '+day(last);
+ const compactDate=d=>Number(d.slice(8))+'. '+shortMonths[Number(d.slice(5,7))-1];
+ const label=expanded?mn(dt):(month(first)===month(last)?Number(first.slice(8))+'.':compactDate(first))+' – '+compactDate(last);
  const toggle=btn('expand',label+ic(expanded?'up':'down',15),'dateRange',label+(expanded?', zobraziť týždeň':', zobraziť mesiac'));
- return `<section class="cal" aria-label="Kalendár"><div class="weekBar">
+ return `<section class="cal${expanded?' expanded':''}" aria-label="Kalendár"><div class="weekBar">
  ${iconBtn('week:-1','left','Predošlý týždeň','weekArrow')}${toggle}${iconBtn('week:1','right','Nasledujúci týždeň','weekArrow')}
  ${btn('weekToday','Dnes','weekToday')}</div>
- <div class="grid7">${dows.map(n=>'<span>'+n+'</span>').join('')}${html}</div></section>`
+ <div class="grid7">${expanded?dows.map(n=>'<span>'+n+'</span>').join(''):''}${html}</div></section>`
 }
 
 function dayCard(){
- let r=report(D,dt,dt),os=dueDates(D,dt,dt);
- return head(dayName(dt),dt<=now?'quickDay':'',ic('plus',18)+' Pohyb')+card((r.rows.length||os.length?(r.rows.length?'<div class="pad">'+line('Príjmy',total(r.income),'good')+line('Výdavky',total(r.expense),'red')+'</div>':'')+os.map(billRow).join('')+dateSort(r.rows.filter(t=>!os.some(o=>o.tx?.id===t.id))).map(t=>txRow(t,false)).join(''):empty('Žiadne pohyby ani splatnosti v tento deň.')))
+ const r=report(D,dt,dt),os=dueDates(D,dt,dt);
+ const open=os.filter(o=>!o.tx),done=os.filter(o=>o.tx);
+ const summary=r.rows.length?'<div class="pad">'+line('Príjmy',total(r.income),'good')+line('Výdavky',total(r.expense),'red')+'</div>':'';
+ const other=done.map(billRow).join('')+dateSort(r.rows.filter(t=>!os.some(o=>o.tx?.id===t.id))).map(t=>txRow(t,false)).join('');
+ return head(dayName(dt),dt<=now?'quickDay':'',ic('plus',18)+' Pohyb')+
+  dueList(open)+
+  (summary||other?card(summary+other):open.length?'':card(empty('Žiadne pohyby ani splatnosti v tento deň.')))
 }
 
 function monthPicker(){
@@ -596,7 +606,7 @@ function manualRates(){
   Core.setRates(d,map,f.day)
  }))
 }
-const VERSION='1.3.0';
+const VERSION='1.3.1';
 function settings(){
  show('Nastavenia',head('Vzhľad')+'<div class="chips themes">'+[['light','Svetlý'],['dark','Tmavý'],['system','Systém']].map(([key,v])=>btn('theme:'+key,v,D.theme===key?'sel':'')).join('')+'</div>'+
  card(paletteRow()+row('hide',hidden?'hidden':'eye',hidden?'Zobraziť sumy':'Skryť sumy v prehľadoch')+row('taxPct','shield','Rezerva na dane',D.tax+' % pri novom payoute','', 'violet')+row('labels','tag','Zdroje a kategórie'))+
