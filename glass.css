@@ -61,7 +61,7 @@ header .month::before,header .round::before,.periodKey::before,.flat::before,.do
 [data-mode=dark] .stamp{box-shadow:inset 0 1px #ffffff0b}
 [data-mode=dark] .card .row+.row::before{background:#ffffff12}
 
-/* A dark reading area and a luminous edge for each of the six palettes. */
+/* Keep the tint on the right, with a quiet backdrop for the numbers. */
 [data-shade=rose]{--glow:#ff799f;--depth:#35182f;--halo:#f6a4c5}
 [data-shade=glacier]{--glow:#7ea4ff;--depth:#122148;--halo:#bbdeff}
 [data-shade=sage]{--glow:#57c7a2;--depth:#0f302a;--halo:#95f5c5}
@@ -71,52 +71,52 @@ header .month::before,header .round::before,.periodKey::before,.flat::before,.do
 .earnings,.shadePreview,.shadeOptions [data-shade],.swatchIcon[data-shade]{
  background:var(--shade);
  background:
-  radial-gradient(ellipse 75% 95% at 108% 0%,color-mix(in srgb,var(--halo) 58%,transparent),transparent 66%),
-  radial-gradient(ellipse 95% 150% at 102% 36%,color-mix(in srgb,var(--glow) 58%,transparent),transparent 68%),
-  radial-gradient(ellipse 120% 115% at 10% 112%,var(--depth),transparent 87%),
-  linear-gradient(140deg,color-mix(in srgb,var(--depth) 83%,var(--tint)),var(--depth) 72%);
+  radial-gradient(ellipse 75% 145% at 108% -12%,color-mix(in srgb,var(--halo) 32%,transparent),transparent 74%),
+  radial-gradient(ellipse 95% 165% at 103% 19%,color-mix(in srgb,var(--glow) 34%,transparent),transparent 78%),
+  linear-gradient(115deg,color-mix(in srgb,var(--depth) 88%,var(--tint)),var(--depth) 76%);
 }
 .earnings,.shadePreview{
- position:relative;isolation:isolate;border-radius:28px;color:white;
- box-shadow:inset 0 0 0 1px #ffffff18,inset 0 1px 5px #fff1,0 6px 16px #100f1f0b;
- padding:12px 12px 11px
+ --inset:18px;position:relative;isolation:isolate;border-radius:23px;color:white;
+ box-shadow:inset 0 0 0 1px #ffffff12,inset 0 1px 4px #fff1,0 4px 12px #100f1f0a
 }
-.earnings::before,.shadePreview::before,.receipt::before{--shine:linear-gradient(145deg,#ffffff6b,#ffffff0d 28%,transparent 53%,#fff1 83%,#ffffff57)}
-.earnHeader,.earnHeader>span,.shadePreview>span{display:flex;align-items:center;gap:8px}
-.earnHeader{margin:0 2px 0 7px}
-.earnHeader>span,.shadePreview>span{flex:1;font-size:.97rem;font-weight:625;letter-spacing:-.02em;color:white}
-.earnHeader>span svg,.shadePreview>span svg{stroke-width:2.55;color:var(--tint)}
+.earnings::before,.shadePreview::before{--shine:linear-gradient(145deg,#ffffff4a,#ffffff0d 32%,transparent 54%,#ffffff38)}
+.receipt::before{--shine:linear-gradient(145deg,#ffffff6b,#ffffff0d 28%,transparent 53%,#fff1 83%,#ffffff57)}
+.earnSum{width:100%;display:block;text-align:left;padding:14px var(--inset) 12px;border-radius:23px 23px 0 0}
+.earnLabel,.shadePreview>span{display:flex;align-items:center;gap:6px;color:#ffffffeb;font-size:.86rem;font-weight:580;letter-spacing:-.012em;line-height:1.35}
+.earnLabel svg:first-child,.shadePreview>span svg{stroke-width:2.45;color:var(--tint)}
+.earnLabel svg:last-child{opacity:.7;stroke-width:2.3;margin-left:-2px}
+.earnTools{position:absolute;right:calc(var(--inset) - 7px);top:22px;display:flex}
 .crystal,.fxAdd{background:linear-gradient(155deg,#ffffff20,#ffffff0a 70%,#ffffff15);border-radius:50%;width:36px;height:36px;color:white;flex:none;box-shadow:inset 0 0 0 1px #ffffff1f,inset 0 1px 5px #ffffff10,0 3px 6px #10101b09}
-.crystal{background:linear-gradient(155deg,#27112233,#190c2147);--shine:linear-gradient(145deg,#ffffff9c,#ffffff2b 30%,transparent 56%,#ffffff40 76%,#ffffff77)}
-.crystal::after{content:'';position:absolute;inset:-4px}
-.crystal svg{width:19px;height:19px;stroke-width:2.05}
-.earnSum{width:100%;display:block;text-align:left;padding:5px 8px 11px}
-.incomeValue{display:block;width:100%;font-size:clamp(3.7rem,18.75vw,5.45rem);line-height:1.13;
+.crystal{margin:5px;width:34px;height:34px;background:#11142936;--shine:linear-gradient(145deg,#ffffff68,#ffffff1a 36%,transparent 70%,#ffffff4d)}
+.crystal::after{content:'';position:absolute;inset:-5px}
+.crystal svg{width:18px;height:18px;stroke-width:2}
+.incomeValue{display:block;width:100%;font-size:clamp(2rem,9.3vw,2.4rem);line-height:1.13;
  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,"Helvetica Neue",Arial,sans-serif;
- font-weight:900;letter-spacing:-.035em;font-variant-numeric:lining-nums;color:#fff;
- transform:scaleY(1.13);transform-origin:left center;-webkit-text-stroke:.016em currentColor;
- padding-right:.07em;margin-left:-.012em}
-.incomeValue span,.incomeValue em,.incomeValue small{font-size:.64em;font-weight:830;letter-spacing:-.025em;font-style:normal}
-.incomeValue em{font-size:.57em;letter-spacing:-.024em;color:#ffffffef}
-.incomeValue small{display:inline;color:var(--tint);font-size:.45em;vertical-align:.32em;margin-right:.19em}
-.nativeTotals{display:grid;grid-template-columns:1fr;gap:6px;padding:4px 0}
-.nativeTotals.many{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
-.nativeTotals .incomeValue{font-size:clamp(1.45rem,9vw,2.7rem);line-height:1.24;min-width:0}
-.nativeTotals.many .incomeValue{font-size:1.47rem}
+ font-weight:710;letter-spacing:-.038em;font-variant-numeric:lining-nums;color:#fff;
+ padding-right:.07em;margin:3px 0 0 -.012em}
+.earnLabel,.earnSum>.incomeValue{width:calc(100% - 86px)}
+.earnSum>.incomeValue{min-height:34px}
+.incomeValue span,.incomeValue em,.incomeValue small{font-size:.8em;font-weight:640;letter-spacing:-.025em;font-style:normal}
+.incomeValue em{font-size:.72em;color:#ffffffef}
+.incomeValue small{display:inline;color:var(--tint);font-size:.56em;vertical-align:.2em;margin-right:.2em}
+/* Missing rates can leave several original currencies. Give them the full width. */
+.earnSum:has(.nativeTotals) .earnLabel{min-height:31px}
+.earnSum:has(.nativeTotals)+.earnTools{top:7px}
+.nativeTotals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;padding:8px 0 2px}
+.nativeTotals .incomeValue{font-size:1.36rem;line-height:1.24;min-width:0;margin-top:0}
 .earnCaption,.earnCaption>span{display:flex;align-items:center}
-.earnCaption{justify-content:space-between;gap:5px;font-size:.865rem;font-weight:560;letter-spacing:-.008em;line-height:1.35;color:#ffffffed;margin-top:6px;min-height:26px}
-.earnCaption>span{gap:4px;overflow-wrap:anywhere;min-width:0}
-.earnCaption>span>svg{opacity:.82}
-.earnCaption .delta{background:#ffffff1a;border:1px solid #ffffff0f;color:white;font-size:.795rem;font-weight:665;padding:3px 8px;border-radius:14px;white-space:nowrap;margin-right:2px}
-.earnTrend{height:27px;width:auto;flex:0 1 auto;min-width:45px;color:#ffffffde;filter:drop-shadow(0 1px 3px #20102128)}
-.earnFoot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.earnFoot button{display:block;position:relative;text-align:left;min-height:67px;padding:10px 12px;border-radius:18px;
- background:linear-gradient(127deg,#ffffff10,transparent 58%),#120f2091;
- box-shadow:inset 0 0 0 1px #ffffff17,inset 0 1px 0 #ffffff0e}
-.earnFoot button>span{display:flex;align-items:center;gap:6px;color:#fffefef2;font-size:.805rem;font-weight:565;line-height:1.22;letter-spacing:-.014em}
-.earnFoot b{display:block;font-size:1.23rem;letter-spacing:-.028em;font-weight:755;margin-top:5px;line-height:1.19}
-.earnFoot svg{color:var(--tint)}
-.earnFoot em{font-weight:690;font-size:.72rem;font-style:normal;line-height:1.15;background:#ffffff20;border-radius:10px;padding:2px 6px}
+.earnCaption{justify-content:space-between;gap:6px;font-size:.79rem;font-weight:500;line-height:1.4;color:#ffffffdf;margin-top:5px}
+.earnCaption>span{gap:5px;flex-wrap:wrap;overflow-wrap:anywhere;min-width:0}
+.earnCaption .delta{margin:0;color:var(--tint);font-size:inherit;font-weight:655}
+.earnTrend{height:20px;width:auto;flex:0 1 auto;min-width:42px;color:var(--tint)}
+.earnFoot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;border-radius:0 0 23px 23px;
+ background:#080d201f;box-shadow:inset 0 1px #ffffff21}
+.earnFoot::before{content:"";position:absolute;left:50%;top:12px;bottom:12px;width:1px;background:#ffffff24;pointer-events:none}
+.earnFoot button{display:block;text-align:left;min-height:64px;padding:10px 10px 11px var(--inset);border-radius:16px}
+.earnFoot button>span{display:flex;align-items:center;gap:6px;color:#ffffffdb;font-size:.785rem;font-weight:535;line-height:1.25;letter-spacing:-.01em;min-height:17px}
+.earnFoot b{display:block;font-size:1.11rem;letter-spacing:-.025em;font-weight:685;margin-top:3px;line-height:1.22}
+.earnFoot svg{width:15px;height:15px;color:var(--tint)}
+.earnFoot em{font-weight:670;font-size:.68rem;font-style:normal;line-height:1.2;background:#ffffff20;border-radius:10px;padding:2px 5px}
 .earnFoot .late{--tint:#ffb6bb}
 .earnFoot .soon,.earnFoot .rolled{--tint:#ffcf95}
 .earnFoot .late em,.earnFoot .soon em{background:var(--tint);color:#341a20}
@@ -124,7 +124,7 @@ header .month::before,header .round::before,.periodKey::before,.flat::before,.do
 .earnFoot .paid b{color:var(--tint)}
 .earnFoot .rolled b{color:var(--tint)}
 .earnFoot .late svg,.earnFoot .soon svg{stroke-width:2.4}
-.earnFoot :is(.noPlan,.paid,.rolled) b{font-size:1.06rem;line-height:1.38}
+.earnFoot :is(.noPlan,.paid,.rolled) b{font-size:1rem;line-height:1.35}
 /* Accounts and the palette editor */
 .accounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .acctTile{--toneAcct:var(--accent);--fillAcct:var(--soft);display:block;text-align:left;border-radius:20px;min-height:80px;
@@ -144,8 +144,7 @@ header .month::before,header .round::before,.periodKey::before,.flat::before,.do
 .swatchIcon,.choice{display:inline-flex;align-items:center}
 .swatchIcon{background:var(--shade);color:var(--tint);width:39px;height:39px;border-radius:13px;justify-content:center}
 .choice{gap:7px;color:var(--muted);font-size:.9rem}
-.shadePreview{padding:21px 19px;border-radius:24px}
-.shadePreview .incomeValue{font-size:clamp(3rem,14vw,4.2rem);margin-top:9px}
+.shadePreview{padding:15px var(--inset)}
 .shadeOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
 .shadeOptions label{cursor:pointer;position:relative}
 .shadeOptions input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
@@ -271,13 +270,9 @@ dialog[open]{animation:rise .315s var(--curve)}
  header .month{padding:0 9px;gap:5px}
  header h1{gap:6px;font-size:1.48rem}
  header h1 img{width:27px;height:27px}
- .earnings{padding:10px}
- .earnHeader>span{font-size:.89rem;gap:5px}
- .earnFoot button{padding-inline:10px;min-height:62px}
- .earnFoot b{font-size:1.12rem}
- .earnFoot button>span{font-size:.765rem;gap:5px}
- .earnSum{padding-inline:7px}
- .earnTrend{max-width:65px}
+ .earnings{--inset:15px}
+ .earnLabel{font-size:.82rem;gap:5px}
+ .earnFoot button>span{font-size:.76rem;gap:5px}
  .accounts{gap:8px}
  .acctTile{padding:11px;min-height:78px;border-radius:18px}
  .acctHead{gap:5px;font-size:.785rem}
@@ -291,14 +286,11 @@ dialog[open]{animation:rise .315s var(--curve)}
  header .month{font-size:.75rem;padding-inline:8px}
  header .round{width:37px;height:37px}
  .dockTab{font-size:.6rem;letter-spacing:-.025em}
- .earnHeader{gap:8px;margin-left:4px}
- .earnHeader>span{font-size:.8rem}
- .earnCaption{font-size:.78rem}
- .earnCaption .delta{padding:3px 5px;font-size:.74rem}
- .earnFoot button{padding-inline:8px}
- .earnFoot button>span{font-size:.72rem;gap:4px}
+ .earnings{--inset:13px}
+ .earnLabel svg:first-child{display:none}
+ .earnLabel{font-size:.78rem}
+ .earnFoot button>span{font-size:.74rem;gap:4px}
  .earnFoot svg{width:14px}
- .earnTrend{max-width:55px}
  .acctHead{font-size:.75rem}
  .shadeOptions span{padding:12px}
 }
@@ -400,5 +392,5 @@ dialog[open]{animation:rise .315s var(--curve)}
  .weekBar .weekToday{margin-left:3px}
 }
 @media(prefers-reduced-transparency:reduce){
- .crystal,.earnFoot button{background:var(--depth)}
+ .crystal{background:var(--depth)}
 }

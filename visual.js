@@ -80,12 +80,12 @@ function incomeTrend(r){
  <circle cx="96" cy="${coords.at(-1)[1]}" r="5.6" fill="currentColor" opacity=".22"/><circle cx="96" cy="${coords.at(-1)[1]}" r="3" fill="currentColor"/></svg>`
 }
 function incomeCaption(r,prev){
- if(hidden)return 'Sumy sú skryté';
+ if(hidden)return '';
  if(eur(r.income,D)===null)return ic('coins',16)+'Doplniť kurzy pre súčet v €';
  if(foreign(r.income))return originals(r.income,true);
  const value=eur(r.income,D),old=eur(prev.income,D);
  const count=r.rows.filter(t=>Core.has(t)).length;
- if(!count)return month(dt)===month(now)?'Zatiaľ bez príjmu':'Bez príjmu v tomto mesiaci';
+ if(!count)return '';
  if(old>0){
   const delta=value-old;
   return '<span class="delta">'+(delta>0?'+':'')+pct(delta,old)+'</span> oproti '+['decembru','januáru','februáru','marcu','aprílu','máju','júnu','júlu','augustu','septembru','októbru','novembru'][Number(dt.slice(5,7))-1]
@@ -107,12 +107,14 @@ function planTile(os){
 function hero(r,prev,os){
  const missing=eur(r.income,D)===null;
  const dateLabel=month(dt)===month(now)?'Zarobené tento mesiac':'Zarobené za mesiac';
- const caption='<span class="earnCaption"><span>'+incomeCaption(r,prev)+ic('right',14)+'</span>'+incomeTrend(r)+'</span>';
+ const title='<span class="earnLabel">'+ic('trend',17)+dateLabel+ic('right',13)+'</span>';
+ const detail=incomeCaption(r,prev);
+ const caption=detail?'<span class="earnCaption"><span>'+detail+'</span>'+incomeTrend(r)+'</span>':'';
  return `<section class="earnings" data-shade="${D.gradient}">
- <div class="earnHeader"><span>${ic('trend',20)}${dateLabel}</span>
+ ${btn(missing?'rates':'incomeDetail',title+headline(r.income)+caption,'earnSum',hidden?dateLabel+' · Sumy sú skryté':'')}
+ <div class="earnTools">
  ${iconBtn('palette','palette','Farba karty','crystal')}
  ${iconBtn('hide',hidden?'hidden':'eye',hidden?'Zobraziť sumy':'Skryť sumy','crystal')}</div>
- ${btn(missing?'rates':'incomeDetail',headline(r.income)+caption,'earnSum')}
  <div class="earnFoot">${planTile(os)}${btn('debts','<span>'+ic('debt',16)+'Zostávajúci dlh</span><b class="fit">'+(hidden?'••••':total(debtMap(D,'owe')))+'</b>')}</div></section>`
 }
 function billRow(o){

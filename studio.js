@@ -37,14 +37,14 @@ function dismiss(){
 }
 function revealIncome(){
  for(const node of el.querySelectorAll('.incomeValue'))playMotion(node,[
-  {opacity:.55,transform:'translateY(7px) scaleY(.95)'},
-  {opacity:1,transform:'translateY(0) scaleY(1.13)'}],475,'cubic-bezier(.18,.95,.26,1.12)')
+  {opacity:.65,transform:'translateY(3px)'},
+  {opacity:1,transform:'translateY(0)'}],295)
 }
 // Preserve the exact Slovak monetary strings, including the approximation sign.
 function headline(map){
  const entries=noZero(map);
  if(!hidden&&eur(map,D)===null&&entries.length>1){
-  return '<span class="nativeTotals'+(entries.length>2?' many':'')+'">'+entries.map(([c,n])=>incomeNumber(money(n,c))).join('')+'</span>'
+  return '<span class="nativeTotals">'+entries.map(([c,n])=>incomeNumber(money(n,c))).join('')+'</span>'
  }
  return incomeNumber(hidden?'••••':total(map))
 }

@@ -13,7 +13,7 @@ Slovenský zápisník príjmov, výdavkov, predajov, payoutov, platieb a dlhov. 
 
 ## Prehľad a vzhľad
 
-Veľká suma hore je príjem za vybraný mesiac. Ťuknutím na sumu otvoríš rozpis. Pri chýbajúcom kurze uvidíš sumy v pôvodných menách a odkaz na kurzy. Dlaždice účtov ukazujú dnešné zostatky vrátane rezervy aj pri prezeraní staršieho mesiaca. Zámok označuje účet s daňovou rezervou. Po ťuknutí na účet uvidíš jeho meny, voľné peniaze a rezervu zvlášť.
+Horná karta ukazuje príjem za vybraný mesiac. Ťuknutím na sumu otvoríš rozpis. Pri chýbajúcom kurze uvidíš sumy v pôvodných menách a odkaz na kurzy. Dlaždice účtov ukazujú dnešné zostatky vrátane rezervy aj pri prezeraní staršieho mesiaca. Zámok označuje účet s daňovou rezervou. Po ťuknutí na účet uvidíš jeho meny, voľné peniaze a rezervu zvlášť.
 
 Malý graf ukazuje, ako sa počas mesiaca menil súčet prijatých príjmov. Zobrazí sa pri príjmoch aspoň v dvoch rôznych dňoch, ak máš potrebné kurzy a zobrazené sumy. Ťuknutím na **Na úhradu** otvoríš všetky platby. Suma zahŕňa otvorené platby zo zvoleného mesačného prehľadu aj staršie neuhradené položky. Na konci aktuálneho mesiaca zahŕňa tiež blízke termíny do siedmich dní z ďalšieho mesiaca. Vedľa nájdeš zostávajúci dlh.
 
