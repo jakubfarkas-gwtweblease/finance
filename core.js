@@ -34,8 +34,13 @@ const types={in:'Príjem',out:'Výdavok',sale:'Predaj',pay:'Payout',fee:'Challen
 const expenseCats=['Potraviny','Jedlo vonku','Doprava','Bývanie','Oblečenie','Elektronika','Zdravie','Darčeky','Predplatné','Podnikanie','Iné'];
 const uid=()=> 'x'+crypto.getRandomValues(new Uint32Array(3)).join('');
 const copy=d=>JSON.parse(JSON.stringify(d));
+const gradients=Object.freeze({rose:'Rose',glacier:'Glacier',sage:'Sage',iris:'Iris',amber:'Amber',lagoon:'Lagoon'});
+// Older snapshots have no gradient. Do not mutate them during CSV verification.
+function withAppearance(d){
+ return Object.hasOwn(d,'gradient')?d:{...d,theme:'dark',gradient:'rose'}
+}
 function fresh(){
- return {version:1,theme:'light',tax:50,rates:{},rateDay:'',
+ return {version:1,theme:'dark',gradient:'rose',tax:50,rates:{},rateDay:'',
  accounts:['Revolut','Tatra banka · osobný','Tatra banka · živnosť','Hotovosť'].map((name,i)=>({name,id:'acc'+i,open:{}})),
  sources:['Wolt','Bolt','Bistro','FTMO','Ostatné'],cats:expenseCats.slice(),firms:[{id:'ftmo',name:'FTMO'}],props:[],bills:[],debts:[],tx:[]};
 }
@@ -169,8 +174,9 @@ function validate(d,now=today(),previous=null){
  }
  const cur=(item,key,field='c')=>activeCurrency(item[field])||
   (retired.has(item[field])&&(restored||before(key,item.id)?.[field]===item[field]));
- check(d&&Object.getPrototypeOf(d)===Object.prototype&&Object.keys(d).sort().join()===Object.keys(fresh()).sort().join());
+ check(d&&Object.getPrototypeOf(d)===Object.prototype&&Object.keys(withAppearance(d)).sort().join()===Object.keys(fresh()).sort().join());
  check(d.version===1&&['light','dark','system'].includes(d.theme)&&pct(d.tax));
+ check(!Object.hasOwn(d,'gradient')||typeof d.gradient==='string'&&Object.hasOwn(gradients,d.gradient));
  check(!d.rateDay||validDay(d.rateDay));
  for(let [c,r] of Object.entries(d.rates))check(validRate(r)&&(quotes.includes(c)||(retired.has(c)&&previous?.rates[c]===r)));
  for(let k of ['sources','cats'])check(Array.isArray(d[k])&&d[k].length>0&&d[k].every(str));
@@ -236,6 +242,6 @@ function validate(d,now=today(),previous=null){
  for(let b of d.debts)debtState(d,b,now,true);
  return d;
 }
-return {has,invoiceLabels,invoiceState,setInvoices,payoutLeft,currencies,quotes,activeCurrency,rateURL,readRates,setRates,types,uid,copy,fresh,pad,iso,today,plus,days,month,shift,end,dayOf,week,validDay,lookup,cents,check,flow,lump,pack,combine,eur,reserve,sorted,ledger,schedule,occurrences,countGrowth,growth,debtState,debtMap,worth,report,validate,validateStored};
+return {gradients,withAppearance,has,invoiceLabels,invoiceState,setInvoices,payoutLeft,currencies,quotes,activeCurrency,rateURL,readRates,setRates,types,uid,copy,fresh,pad,iso,today,plus,days,month,shift,end,dayOf,week,validDay,lookup,cents,check,flow,lump,pack,combine,eur,reserve,sorted,ledger,schedule,occurrences,countGrowth,growth,debtState,debtMap,worth,report,validate,validateStored};
 })();
 if(typeof module!=='undefined')module.exports=Core;

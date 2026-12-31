@@ -36,9 +36,9 @@ function dateBadge(o){
  if(state==='soon')return (n===0?'Dnes':n===1?'Zajtra':'O '+n+' '+(n<5?'dni':'dní'))+' · '+day(o.due);
  return o.date>now&&o.date!==o.due?day(o.date)+' – '+day(o.due):'Do '+day(o.due)
 }
-function progressGlyph(ratio,size=25){
+function progressGlyph(ratio,size=25,markComplete=true){
  let f=Math.max(0,Math.min(1,ratio||0));
- return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.3"><circle opacity=".23" r="13" cx="16" cy="16"/><circle stroke-linecap="round" r="13" cx="16" cy="16" transform="rotate(-90 16 16)" pathLength="100" stroke-dasharray="${f*100} 100" opacity="${f?1:0}"/>${f===1?'<path d="M10 16l4 4 8-9" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>':''}</svg>`
+ return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.3"><circle opacity=".23" r="13" cx="16" cy="16"/><circle stroke-linecap="round" r="13" cx="16" cy="16" transform="rotate(-90 16 16)" pathLength="100" stroke-dasharray="${f*100} 100" opacity="${f?1:0}"/>${markComplete&&f===1?'<path d="M10 16l4 4 8-9" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>':''}</svg>`
 }
 function hero(r,prev,os){
  let pending=os.filter(o=>!o.tx),late=pending.filter(o=>o.due<now).length,paid=os.filter(o=>o.tx?.k==='bill').length;
@@ -46,12 +46,14 @@ function hero(r,prev,os){
  let label=late?late+' po termíne':pending.length?pending.length+' na úhradu':complete?'Zaplatené':os.length?(os.length-paid)+' v dlhu':'Bez platieb';
  let type=late?'late':near?'soon':complete?'paid':'';
  let value=eur(r.income,D),old=eur(prev.income,D);
- let caption=hidden?'••••':value===null?'Doplniť kurzy pre súčet v €':foreign(r.income)?originals(r.income,true):old?comparison(r.income,prev.income):value?'Príjmy od začiatku mesiaca':'Zatiaľ bez príjmu';
- return `<section class="hero horizon">
- <div class="heroTop">${ic('trend',18)}${month(dt)===month(now)?'Príjem tento mesiac':'Príjem za mesiac'}</div>
- ${iconBtn('hide',hidden?'hidden':'eye',hidden?'Zobraziť sumy':'Skryť sumy','glass')}
- ${btn(value===null?'rates':'incomeDetail','<strong class="big fit">'+total(r.income)+'</strong><span class="compare">'+caption+'</span>','heroSum')}
- <div class="heroFoot">${btn('debts','<span>Zostávajúci dlh</span><b class="fit">'+total(debtMap(D,'owe'))+'</b>')}${btn('bills','<span>Platby</span><b class="fit">'+progressGlyph(paid/os.length,20)+label+'</b>',type)}</div></section>`
+ let caption=hidden?'Sumy sú skryté':value===null?'Doplniť kurzy pre súčet v €':foreign(r.income)?originals(r.income,true):old?comparison(r.income,prev.income):value?'Príjmy od začiatku mesiaca':'Zatiaľ bez príjmu';
+ let dateLabel=month(dt)===month(now)?'Zarobené tento mesiac':'Zarobené za mesiac';
+ return `<section class="earnings" data-shade="${D.gradient}">
+ <div class="earnHeader"><span>${ic('trend',18)}${dateLabel}</span>
+ ${iconBtn('palette','palette','Farba karty','crystal')}
+ ${iconBtn('hide',hidden?'hidden':'eye',hidden?'Zobraziť sumy':'Skryť sumy','crystal')}</div>
+ ${btn(value===null?'rates':'incomeDetail',headline(r.income)+'<span class="earnCaption">'+caption+ic('right',14)+'</span>','earnSum')}
+ <div class="earnFoot">${btn('debts','<span>Zostávajúci dlh</span><b class="fit">'+total(debtMap(D,'owe'))+'</b>')}${btn('bills','<span>Platby</span><b class="fit">'+progressGlyph(paid/os.length,20)+label+'</b>',type)}</div></section>`
 }
 function billRow(o){
  let state=dueState(o,now),paid=state==='paid',rolled=state==='rolled';
@@ -98,10 +100,10 @@ function weekAgenda(monthRows){
 function homeView(){
  let r=report(D,month(dt),end(dt)),prev=report(D,shift(dt,-1),plus(month(dt),-1)),os=upcoming(D,dt,now);
  let start=!D.tx.length&&!D.accounts.some(a=>Object.keys(a.open).length)&&!D.bills.length&&!D.debts.length;
- let intro=card(`<div class="start"><div class="flex">${stamp('wallet')}<div><h3>Začni so zostatkami</h3><p>Zadaj, koľko máš na účtoch a v hotovosti.</p></div></div>${duo(primary('initial','Zadať sumy'),minor('import','Obnoviť z CSV'))}</div>`);
+ let intro='<div class="initialSetup">'+duo(minor('initial','Zadať zostatky'),minor('import','Obnoviť z CSV'))+'</div>';
  let funds=`<div class="funds">${btn('wallet',`<span>${ic('wallet',18)}Voľné peniaze</span><b class="fit">${total(balance.free)}</b>`)}${btn('tax',`<span>${ic('lock',17)}Na dane</span><b class="fit">${total(balance.lock)}</b>`)}</div>`;
  let cal=calendar()+(activeDate?dayCard()+minor('clearDay',ic('calendar',17)+' Celý týždeň'):weekAgenda(os));
- return hero(r,prev,os)+invoiceShortcut(true)+(start?intro:'')+cal+(!start?head('Moje peniaze','wallet','Účty')+funds:'')+
+ return hero(r,prev,os)+accountGrid()+fxStrip(r)+invoiceShortcut(true)+(start?intro:'')+cal+(!start?head('Moje peniaze','wallet','Účty')+funds:'')+
  (r.rows.length&&!activeDate?head('Posledné pohyby','journalMonth','Všetky')+txList(dateSort(r.rows).slice(0,3)):'')
 }
 function bills(){
@@ -133,7 +135,7 @@ function periodPicker(){
  show('Obdobie',card(Object.entries(periods).map(([id,t])=>row('period:'+id,'calendar',id==='custom'?'Vlastný rozsah':t,'',id===period?ic('ok'):'' )).join(''))+minor('currentPeriod','Aktuálny mesiac'))
 }
 function rateNote(s){
- return eur(s.r.income,D)===null||eur(s.r.expense,D)===null?minor('rates','Doplniť kurzy pre grafy'):foreign(s.r.income)||foreign(s.r.expense)?btn('rates','Prepočet na € · '+day(D.rateDay,true),'link rateNote'):''
+ return eur(s.r.income,D)===null||eur(s.r.expense,D)===null?minor('rates','Doplniť kurzy pre grafy'):foreign(s.r.income)||foreign(s.r.expense)?btn('rates','Prepočet na €'+(D.rateDay?' · '+day(D.rateDay,true):''),'link rateNote'):''
 }
 function comparisonNote(cur,prev){
  let v=eur(cur,D),p=eur(prev,D);
@@ -148,7 +150,7 @@ function statsHero(s){
  let {r,prev}=s;
  const a=eur(r.balance,D),b=eur(prev.balance,D),decline=!hidden&&a!=null&&b&&a<b;
  let statPair=(k,map,icon)=>btn('statRows:'+k,`<span>${ic(icon,17)}${measures[k]}</span><b class="fit">${total(map)}</b>`);
- return `<section class="polar"><div class="nightSky"><small>Príjmy po výdavkoch</small><strong class="big fit">${total(r.balance)}</strong>
+ return `<section class="polar"><div class="nightSky" data-shade="${D.gradient}"><small>Príjmy po výdavkoch</small><strong class="big fit">${total(r.balance)}</strong>
  ${btn('moreStats:compare',comparisonNote(r.balance,prev.balance),decline?'compareChip decline':'compareChip')}</div><div class="polarFoot">${statPair('in',r.income,'in')}${statPair('out',r.expense,'out')}</div></section>`
 }
 function segments(items,action,value){
@@ -361,8 +363,8 @@ function detailStats(key){
  return show('Priemery',sub+pad(line('Príjem na deň',inc==null?'—':money(Math.round(inc/n)),'good')+line('Výdavky na deň',exp==null?'—':money(Math.round(exp/n)),'red')+line('Podiel po výdavkoch',inc>0&&net!=null&&!hidden?pct(net,inc):'—')+(inc>0&&net!=null?bar(net/inc):''))+insights()+rateNote(s))
 }
 function quick(){
- let tiles=[['in','Príjem','in','green'],['out','Výdavok','out','coral'],['sale','Predaj','bag','violet'],['pay','Payout','trend','']];
- show('Pridať',`<div class="quick">${tiles.map(([k,t,i,c])=>btn('new:'+k,stamp(i,c)+t)).join('')}</div>`+card(row('new:move','move','Prevod alebo výmena')+row('newBill','calendar','Naplánovať platbu')+row('newDebt','debt','Pridať dlh')))
+ let tiles=[['in','Príjem','in','green'],['out','Výdavok','out','coral'],['sale','Predaj','bag','violet']];
+ show('Pridať',payoutAction()+`<div class="quick">${tiles.map(([k,t,i,c])=>btn('new:'+k,stamp(i,c)+t)).join('')}</div>`+card(row('new:move','move','Prevod alebo výmena')+row('newBill','calendar','Naplánovať platbu')+row('newDebt','debt','Pridať dlh')))
 }
 function manageView(){
  return head('Moje peniaze')+card(

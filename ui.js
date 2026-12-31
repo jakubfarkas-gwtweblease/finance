@@ -41,8 +41,8 @@ const firm=id=>esc(lookup(D.firms,id)?.name);
 const prop=id=>{let p=lookup(D.props,id);return p?firm(p.firm)+' · '+esc(p.name):''};
 const kindStr=k=>k==='biz'?'Podnikateľský':'Súkromný';
 const dateSort=ts=>sorted(ts).reverse();
-const displayType=k=>k==='fee'?'Starší výdavok':types[k];
-const imageKey={in:'in',out:'out',sale:'bag',pay:'trend',fee:'tag',refund:'in',move:'move',bill:'bill',tax:'lock',roll:'debt',add:'plus',repay:'debt'};
+const displayType=k=>k==='pay'?'FX payout':k==='fee'?'Starší výdavok':types[k];
+const imageKey={in:'in',out:'out',sale:'bag',pay:'trophy',fee:'tag',refund:'in',move:'move',bill:'bill',tax:'lock',roll:'debt',add:'plus',repay:'debt'};
 function txTitle(t){
  if(t.k==='in')return esc(t.source);
  if(['fee','refund','pay'].includes(t.k))return displayType(t.k)+' · '+firm(lookup(D.props,t.prop).firm);
@@ -58,7 +58,7 @@ function txAmount(t){
 }
 function txRow(t,showDay=true){
  let sub=[showDay?dayName(t.date):'',t.k==='sale'?esc(t.origin):t.k==='out'?esc(t.cat):'',t.a?acc(t.a):'Bez pohybu na účte'].filter(Boolean).join(' · ');
- return row('detail:'+t.id,imageKey[t.k],txTitle(t),sub,txAmount(t)+invoiceBadge(t),({in:'green',pay:'green',out:'coral',fee:'coral',sale:'violet',refund:'green',tax:'amber',add:'amber',roll:'amber'})[t.k]||'')
+ return row('detail:'+t.id,imageKey[t.k],txTitle(t),sub,txAmount(t)+invoiceBadge(t),({in:'green',pay:'gold',out:'coral',fee:'coral',sale:'violet',refund:'green',tax:'amber',add:'amber',roll:'amber'})[t.k]||'')
 }
 function txList(ts,max=80,key=''){
  if(!ts.length)return card(empty('Zatiaľ bez pohybov.'));
@@ -77,7 +77,7 @@ function openDB(){
  return new Promise((ok,fail)=>{
  let r=indexedDB.open('finance.sk.private.v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('local');
  r.onerror=()=>fail(r.error);r.onsuccess=()=>{db=r.result;let t=db.transaction('local'),s=t.objectStore('local'),r1=s.get('main'),r2=s.get('undo');
- t.oncomplete=()=>{try{if(r1.result){D=Core.validateStored(r1.result.d);rev=r1.result.rev;backupDate=r1.result.backupDate||''} historyList=r2.result||[];ok()}catch(e){fail(e)}};
+ t.oncomplete=()=>{try{if(r1.result){D=Core.withAppearance(Core.validateStored(r1.result.d));rev=r1.result.rev;backupDate=r1.result.backupDate||''} historyList=r2.result||[];ok()}catch(e){fail(e)}};
  t.onabort=()=>fail(t.error)}
  })
 }
@@ -99,23 +99,24 @@ async function commit(label,fn,opts={}){
   await persist(next,hist);D=next;historyList=hist;
   if(opts.reset)resetUI();
   closeAll();render();if(opts.after)opts.after();
-  toastMsg(label,!opts.undo)
+  if(!opts.silent)toastMsg(label,!opts.undo)
  }catch(e){errorMsg(e)}finally{busy=false}
 }
-function undo(){let h=historyList[0];if(h)return commit('Zmena vrátená',d=>Object.assign(d,h.d),{undo:true,reset:true})}
+function undo(){let h=historyList[0];if(h)return commit('Zmena vrátená',d=>Object.assign(d,Core.withAppearance(h.d)),{undo:true,reset:true})}
 function resetUI(){chartMode='net';splitMode='out';showRest=false;tab='home';dt=statsDate=now;expanded=false;filter='all';accFilter=curFilter=query=kindFilter=activeDate='';period='month';window.scrollTo(0,0)}
-function closeAll(){quickDate='';if(inside.contains(toast))document.body.appendChild(toast);toast.className='';if(modal.open)modal.close();document.body.classList.remove('locked');stack=[];sheet=saveHandler=changeHandler=null;inside.innerHTML=''}
+function closeAll(){closing?.cancel();closing=null;quickDate='';if(inside.contains(toast))document.body.appendChild(toast);toast.className='';if(modal.open)modal.close();document.body.classList.remove('locked');stack=[];sheet=saveHandler=changeHandler=null;inside.innerHTML=''}
 function back(){
- if(!stack.length)return closeAll();
- let last=stack.pop();if(inside.contains(toast))document.body.appendChild(toast);toast.className='';inside.replaceChildren(...last.nodes);sheet=last.draw;saveHandler=last.save;changeHandler=last.change;inside.scrollTop=last.scroll;
+ if(!stack.length)return dismiss();
+ let last=stack.pop();if(inside.contains(toast))document.body.appendChild(toast);toast.className='';inside.replaceChildren(...last.nodes);sheet=last.draw;saveHandler=last.save;changeHandler=last.change;inside.scrollTop=last.scroll;slideSheet(-1);
 }
 function show(title,html,save=null,submit='Uložiť',change=null){
  if(inside.contains(toast))document.body.appendChild(toast);toast.className='';
+ if(closing){closing.cancel();closing=null}
  if(sheet)stack.push({draw:sheet,save:saveHandler,change:changeHandler,nodes:[...inside.childNodes],scroll:inside.scrollTop});
  function draw(){
   saveHandler=save;changeHandler=change;sheet=draw;
   inside.innerHTML=`<div class="sheetHead">${stack.length?iconBtn('back','left','Späť','flat'): '<span></span>'}<h2 id="modalName">${title}</h2>${iconBtn('close','close','Zavrieť','flat')}</div><form autocomplete="off"><div class="body">${html}<p class="warn" hidden></p></div>${save?'<div class="save"><button class="primary full" type="submit">'+submit+'</button></div>':''}</form>`;
-  if(!modal.open){document.body.classList.add('locked');modal.showModal()}
+  if(!modal.open){document.body.classList.add('locked');modal.showModal()}else slideSheet(1)
   inside.scrollTop=0;
   if(change)change(null);
  }
@@ -123,7 +124,7 @@ function show(title,html,save=null,submit='Uložiť',change=null){
 }
 function confirmBox(title,detail,cb,label='Potvrdiť'){show(title,info(detail),cb,label)}
 modal.addEventListener('cancel',e=>{e.preventDefault();back()});
-modal.addEventListener('click',e=>{if(e.target===modal)closeAll()});
+modal.addEventListener('click',e=>{if(e.target===modal)dismiss()});
 inside.addEventListener('submit',async e=>{e.preventDefault();if(!saveHandler)return;try{await saveHandler(Object.fromEntries(new FormData(e.target)))}catch(e){errorMsg(e)}});
 inside.addEventListener('input',e=>{if($('.warn'))$('.warn').hidden=true;if(changeHandler)changeHandler(e.target)});
 const media=matchMedia('(prefers-color-scheme: dark)');
@@ -131,15 +132,29 @@ function theme(){document.documentElement.dataset.mode=D.theme==='system'?media.
 media.addEventListener('change',theme);
 function render(){
  balance=ledger(D);theme();
- $('#nav').innerHTML=[['home','home','Prehľad'],['list','book','Pohyby'],['quick','plus','Pridať'],['stats','chart','Štatistiky'],['manage','grid','Správa']].map(([k,i,t])=>btn(k==='quick'?k:'tab:'+k,ic(i,k==='quick'?32:24)+(k==='quick'?'':'<span>'+t+'</span>'),k==='quick'?'fab':tab===k?'active':'',t)).join('');
+ paintNav();
+ const before=el.querySelector('.earnSum')?.textContent;
  let title=({home:'Finance',list:'Pohyby',stats:'Štatistiky',manage:'Správa'})[tab];
  el.dataset.tab=tab;el.innerHTML=`<header><h1>${tab==='home'?'<img src="./apple-touch-icon.png" width="31" height="31" alt="">':''}${title}</h1>${['home','list'].includes(tab)?btn('month',mn(dt)+ic('down',15),'month'):tab==='stats'?btn('periodMenu', periods[period]+ic('down',15),'month'):''}${iconBtn('settings','settings','Nastavenia')}</header><div class="page">${({home:homeView,list:listView,stats:statsView,manage:manageView})[tab]()}</div>`;
- fit()
+ fit();
+ if(tab==='home'&&before!==el.querySelector('.earnSum').textContent)revealIncome()
 }
-function fit(){
- for(let n of $$('.fit')){let sz=parseFloat(getComputedStyle(n).fontSize);while(n.scrollWidth>n.clientWidth+1&&sz>13){n.style.fontSize=--sz+'px'}if(n.scrollWidth>n.clientWidth+1)n.style.whiteSpace='normal'}
+function fit(root=document){
+ const nodes=[...root.querySelectorAll('.fit')];
+ for(const n of nodes)n.style.fontSize=n.style.whiteSpace='';
+ for(const n of nodes){
+  if(!n.clientWidth||n.scrollWidth<=n.clientWidth+1)continue;
+  let size=parseFloat(getComputedStyle(n).fontSize);
+  size=Math.max(13,Math.floor(size*n.clientWidth/n.scrollWidth));
+  n.style.fontSize=size+'px';
+  while(n.scrollWidth>n.clientWidth+1&&size>13)n.style.fontSize=--size+'px';
+  if(n.scrollWidth>n.clientWidth+1)n.style.whiteSpace='normal'
+ }
 }
-function go(k){closeAll();tab=k;window.scrollTo(0,0);render()}
+let layoutWidth=innerWidth;
+window.addEventListener('resize',()=>{if(layoutWidth!==innerWidth){layoutWidth=innerWidth;fit()}});
+document.fonts?.addEventListener('loadingdone',()=>fit());
+function go(k){let was=tab;closeAll();tab=k;window.scrollTo(0,0);render();if(was!==k)slidePage(was,k)}
 function comparison(map,last){
  let a=eur(map,D),b=eur(last,D);
  if(a==null||b==null)return 'Chýba kurz meny';
@@ -249,7 +264,7 @@ const liveDiv='<div id="calc" class="calc"></div>';
 function costRow(z={}){
  return `<div class="cost">${field('costName','Za čo',z.name,'required','Doprava')}${numField('cost','Suma',z.n)}${iconBtn('removeCost','minus','Odstrániť náklad','flat')}</div>`
 }
-const ruleName=k=>({in:'Nový príjem',pay:'Prijatý payout',out:'Nový výdavok',sale:'Predaj veci',move:'Prevod alebo výmena',fee:'Starší výdavok',refund:'Refundácia',tax:'Čerpanie rezervy'})[k]||types[k];
+const ruleName=k=>({in:'Nový príjem',pay:'Prijatý FX payout',out:'Nový výdavok',sale:'Predaj veci',move:'Prevod alebo výmena',fee:'Starší výdavok',refund:'Refundácia',tax:'Čerpanie rezervy'})[k]||types[k];
 function chooseLabel(list,v,k,label,title){
  return select(k,label,[...new Set([...list,...(v?[v]:[])])].concat([['__custom__','+ '+title]]),v)+`<div id="customBox" hidden>${field('custom',title,'','required')}</div>`
 }
@@ -262,13 +277,13 @@ function txForm(k,old=null,propId='',acct='',currency='',parent=''){
  if(tr&&propId&&!lookup(props,propId))return show('Mena účtu',archivedCurrencyNote()+minor('prop:'+propId,'Upraviť účet'));
  if(old&&(!activeCurrency(t.c)||move&&!activeCurrency(t.to)))return show('Pôvodný pohyb',archivedCurrencyNote());
  if(currency&&!activeCurrency(currency))return show('Mena pohybu',archivedCurrencyNote());
- if(tr&&!p)return show('Tradingový účet',info('Najskôr priraď účet k prop firme. Potom ho budeš pri každom ďalšom zápise len vyberať.')+primary('prop::'+k,'Pridať tradingový účet')+minor('firm','Pridať firmu'));
+ if(tr&&!p)return show('Tradingový účet',(k==='pay'?fxIntro():'')+info('Najskôr priraď účet k prop firme. Potom ho budeš pri každom ďalšom zápise len vyberať.')+primary('prop::'+k,'Pridať tradingový účet')+minor('firm','Pridať firmu'));
  let a=t.a||acct||last?.a||(sale&&lookup(D.accounts,'acc3')?'acc3':D.accounts[0].id),c=t.c||currency||(tr?p.c:sale?'EUR':last?.c||'EUR');
  let pick=tr?select('prop','Firma a účet',props.map(x=>[x.id,lookup(D.firms,x.firm).name+' · '+x.name]),p.id)+'<div class="hint" id="propNote"></div>':'';
  let specific=sale?field('name','Čo si predal',t.name,'required','Napr. stromček')+select('origin','Odkiaľ je vec',['Bazoš','Willhaben','Iné'],t.origin)+
  duo(numField('price','Predané za (€)',t.price),numField('share','Môj zisk (€)',t.share))+info('Do „Môj zisk“ zadaj svoj podiel pred nákladmi. Náklady zadaj iba tu, aby sa neodpočítali dvakrát.')+
  '<div id="costs">'+(t.costs||[]).map(costRow).join('')+'</div>'+btn('cost',ic('plus',17)+' Pridať náklad','link')+liveDiv:
- pick+duo(numField('n',move?'Odovzdaná suma':'Suma',t.n),curr(c))+
+ pick+duo(numField('n',move?'Odovzdaná suma':k==='pay'?'Prijatá suma':'Suma',t.n),curr(c))+
  (k==='in'?chooseLabel(D.sources,t.source||last?.source,'source','Od koho','Nový zdroj'):
  k==='out'?field('name','Na čo',t.name,'required','Napr. obed')+chooseLabel(D.cats,t.cat||last?.cat,'cat','Kategória','Nová kategória'):
  k==='pay'?field('pct','Rezerva na dane (%)',t.pct??D.tax,'inputmode="decimal" required')+liveDiv:
@@ -318,14 +333,15 @@ function txForm(k,old=null,propId='',acct='',currency='',parent=''){
   if(k==='pay')z.pct=rawNum(f.pct);
   if(src){z.a=src.a;z.c=src.c;z.payout=src.id}
   if(move){z.b=f.b;z.to=f.to;z.got=cents(f.got)}
-  let run=()=>commit(old?'Pohyb upravený':'Pohyb uložený',d=>{
+  let payout=k==='pay'&&!old;
+  let run=()=>commit(old?'Pohyb upravený':payout?'FX payout uložený':'Pohyb uložený',d=>{
    if(z.cat&&!d.cats.includes(z.cat))d.cats.push(z.cat);
    if(z.source&&!d.sources.includes(z.source))d.sources.push(z.source);
    if(old)d.tx[d.tx.findIndex(o=>o.id===t.id)]=z;else d.tx.push(z)
-  });
+  },payout?{silent:true,after:()=>payoutReceipt(z)}:{});
   if(tax)return confirmBox('Čerpať rezervu?',esc(z.name)+' · '+money(z.n,z.c)+' · '+acc(z.a),run,'Potvrdiť čerpanie');
   return run()
- },tax?'Pokračovať':'Uložiť',change)
+ },tax?'Pokračovať':k==='pay'&&!old?'Uložiť FX payout':'Uložiť',change)
 }
 function detail(id){
  let t=lookup(D.tx,id),m=n=>money(n,t.c),debt=lookup(D.debts,t.debt);
@@ -365,7 +381,7 @@ function labelForm(k,idx){
 function upsert(d,k,obj){let idx=d[k].findIndex(x=>x.id===obj.id);if(idx<0)d[k].push(obj);else d[k][idx]=obj}
 function trading(){
  let rows=D.tx.filter(t=>t.prop);
- show('Trading',primary('new:pay','Zapísať payout')+head('Moje účty','prop',ic('plus',17)+' Účet')+
+ show('Trading',payoutAction()+head('Moje účty','prop',ic('plus',17)+' Účet')+
  card(D.props.map(p=>row('propDetail:'+p.id,'trend',prop(p.id),esc(p.note)||p.c,total(pack(rows.filter(t=>t.prop===p.id),t=>flow(t)[0]-flow(t)[1])))).join('')||empty('Priprav si účty ešte pred prvým payoutom.','prop','Pridať účet'))+
  head('Prop firmy','firm','Pridať')+card(D.firms.map(f=>row('firm:'+f.id,'bank',esc(f.name))).join('')||empty('Žiadne firmy.'))+head('História','new:refund','Refundácia')+txList(rows,80,'trading'))
 }
@@ -580,10 +596,10 @@ function manualRates(){
   Core.setRates(d,map,f.day)
  }))
 }
-const VERSION='1.2.1';
+const VERSION='1.3.0';
 function settings(){
  show('Nastavenia',head('Vzhľad')+'<div class="chips themes">'+[['light','Svetlý'],['dark','Tmavý'],['system','Systém']].map(([key,v])=>btn('theme:'+key,v,D.theme===key?'sel':'')).join('')+'</div>'+
- card(row('hide',hidden?'hidden':'eye',hidden?'Zobraziť sumy':'Skryť sumy v prehľadoch')+row('taxPct','shield','Rezerva na dane',D.tax+' % pri novom payoute','', 'violet')+row('labels','tag','Zdroje a kategórie'))+
+ card(paletteRow()+row('hide',hidden?'hidden':'eye',hidden?'Zobraziť sumy':'Skryť sumy v prehľadoch')+row('taxPct','shield','Rezerva na dane',D.tax+' % pri novom payoute','', 'violet')+row('labels','tag','Zdroje a kategórie'))+
  head('Moje údaje')+card(row('history','time','Vrátiť zmenu',historyList.length?esc(historyList[0].label):'Zatiaľ bez zmien')+row('backup','download','Záloha a obnova','Export a import CSV'))+
  head('Finance · '+VERSION)+card(row('update','sync','Skontrolovať aktualizácie')+row('offline','shield','Používanie offline',reg?.active?'Offline súbory sú pripravené':'Overiť dostupnosť'))+
  info('Zápisy zostávajú v úložisku tohto prehliadača. Pred zmenou zariadenia, prehliadača alebo odstránením aplikácie si vytvor CSV zálohu.'))
@@ -603,7 +619,7 @@ function exportCSV(){
 $('#upload').onchange=async e=>{
  let file=e.target.files[0];e.target.value='';if(!file)return;
  try{check(file.size<=32*1024*1024);let d=Backup.read(await file.text());
- confirmBox('Obnoviť zálohu?',esc(file.name)+' · Účty '+d.accounts.length+' · Pohyby '+d.tx.length+' · Dlhy '+d.debts.length+'. Obnova nahradí všetky aktuálne údaje. Predošlý stav zostane v histórii zmien.',()=>commit('Záloha obnovená',state=>Object.assign(state,d),{reset:true,restore:true}),'Nahradiť údaje')
+ confirmBox('Obnoviť zálohu?',esc(file.name)+' · Účty '+d.accounts.length+' · Pohyby '+d.tx.length+' · Dlhy '+d.debts.length+'. Obnova nahradí všetky aktuálne údaje. Predošlý stav zostane v histórii zmien.',()=>commit('Záloha obnovená',state=>Object.assign(state,Core.withAppearance(d)),{reset:true,restore:true}),'Nahradiť údaje')
  }catch(e){errorMsg(Error('Neplatná alebo upravená záloha Finance. Údaje sa nezmenili.'))}
 };
 function removeItem(k,id){
@@ -639,7 +655,7 @@ async function update(b){
 function action(b){
  let [a,i,j]=b.dataset.a.split(':');
  switch(a){
- case 'close':return closeAll();
+ case 'close':return dismiss();
  case 'back':return back();
  case 'tab':if(i==='stats'&&tab!=='stats')statsDate=dt;return go(i);
  case 'month':return monthPicker();
@@ -724,10 +740,12 @@ case 'custom':{let [lo,hi]=bounds();return show('Vlastné obdobie',dateField('lo
  case 'rates':return rates();
  case 'refresh':return refreshRates(b);
  case 'manualRates':return manualRates();
+ case 'palette':return paletteSheet();
+ case 'fxMonth':return payoutMonth();
  case 'settings':return settings();
  case 'theme':return commit('Vzhľad zmenený',d=>{d.theme=i});
  case 'history':return historyScreen();
- case 'restore':{let h=historyList[i];return confirmBox('Obnoviť predošlý stav?',esc(h.label)+' · '+new Date(h.date).toLocaleString('sk-SK'),()=>commit('Stav obnovený',d=>Object.assign(d,h.d),{reset:true,restore:true}),'Obnoviť')}
+ case 'restore':{let h=historyList[i];return confirmBox('Obnoviť predošlý stav?',esc(h.label)+' · '+new Date(h.date).toLocaleString('sk-SK'),()=>commit('Stav obnovený',d=>Object.assign(d,Core.withAppearance(h.d)),{reset:true,restore:true}),'Obnoviť')}
  case 'undo':return undo();
  case 'backup':return backup();
  case 'export':return exportCSV();
@@ -738,7 +756,7 @@ case 'custom':{let [lo,hi]=bounds();return show('Vlastné obdobie',dateField('lo
  case 'offline':return show('Používanie offline',info(reg?.active?'Súbory aplikácie sú uložené pre prácu offline. Kurzy a kontrola aktualizácií vyžadujú internet.':'Offline spustenie ešte nie je potvrdené. Otvor Finance v Safari cez internet a skús to znova.')+info('Na iPhone otvor stránku v Safari a v ponuke Zdieľať zvoľ Pridať na plochu. Prvé spustenie z plochy urob online. Zálohu CSV si odkladaj aj mimo aplikácie.'))
  }
 }
-document.addEventListener('click',e=>{let b=e.target.closest('button[data-a],.ring circle[data-a]');if(!b||busy)return;try{action(b)}catch(err){console.error(err);errorMsg(err)}});
+document.addEventListener('click',e=>{let b=e.target.closest('button[data-a],.ring circle[data-a]');if(!b||busy||closing)return;try{action(b)}catch(err){console.error(err);errorMsg(err)}});
 document.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.value;$('#results').innerHTML=movements()}});
 function wake(){
  let next=today();if(next===now||modal.open)return;

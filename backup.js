@@ -7,7 +7,7 @@ const amt=x=>x==null?'':(x/100).toFixed(2).replace('.',',');
 const header=['Finance v1','Typ','Dátum','Názov','Suma','Mena','Účet','Od koho / komu','Kategória','Povaha','Predané za','Môj podiel','Náklady','Na dane','Prijaté','Prijatá mena','Cieľový účet','Poznámka','Údaje pre obnovu'];
 function write(d,legacy=false){
  const columns=legacy?header:['Finance v2',...header.slice(1,-1),'Faktúra',header.at(-1)];
- let config={version:d.version,theme:d.theme,tax:d.tax,rates:d.rates,rateDay:d.rateDay},lines=[];
+ let config={version:d.version,theme:d.theme,tax:d.tax,rates:d.rates,rateDay:d.rateDay,gradient:d.gradient},lines=[];
  function add(cells){lines.push(cells.map(quote).join(';'))}
  add(columns);
  add(['setup','Nastavenia',...Array(columns.length-3).fill(''),JSON.stringify(config)]);
